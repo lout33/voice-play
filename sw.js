@@ -1,4 +1,4 @@
-const CACHE_NAME = "voice-play-v2";
+const CACHE_NAME = "voice-play-v3";
 const PRECACHE = [
   "./",
   "./index.html",

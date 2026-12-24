@@ -373,6 +373,129 @@
     color: #7c7469;
   }
 
+  /* ── Exercise Picker Modal ───────────────────────────────────────────────── */
+  .ex-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 5, 8, 0.76);
+    backdrop-filter: blur(6px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .ex-modal.open { display: flex; }
+  .ex-sheet {
+    width: min(680px, 100%);
+    max-height: 82dvh;
+    background: var(--panel);
+    border: 1px solid rgba(180, 142, 255, 0.35);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+  .ex-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel-2);
+  }
+  .ex-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .ex-progress {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #e4d6ff;
+    background: rgba(180, 142, 255, 0.16);
+    border: 1px solid rgba(180, 142, 255, 0.35);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+  .ex-body {
+    overflow-y: auto;
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ex-tier {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ex-tier-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+  }
+  .ex-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .ex-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    text-align: left;
+    white-space: normal;
+  }
+  .ex-card:hover {
+    border-color: rgba(180, 142, 255, 0.52);
+    background: #241f2a;
+  }
+  .ex-card.active {
+    border-color: var(--purple);
+    background: rgba(155, 77, 255, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(180, 142, 255, 0.35);
+  }
+  .ex-card.done {
+    border-color: rgba(104, 199, 112, 0.45);
+  }
+  .ex-card-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ex-card-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ex-card-check {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ok);
+  }
+  .ex-card-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--dim);
+  }
+  @media (max-width: 560px) {
+    .ex-grid { grid-template-columns: 1fr; }
+  }
+
   /* ── Mobile Portrait & Landscape ─────────────────────────────────────────── */
   @media (max-width: 860px) {
     .app {
@@ -434,8 +557,9 @@
 
   @media (max-width: 520px) {
     .m-hide { display: none; }
-    .toolbar > .tb-group { width: 100%; justify-content: space-between; gap: 4px; }
-    .toolbar button { padding: 5px 8px; }
+    .toolbar > .tb-group { width: 100%; justify-content: space-between; gap: 3px; }
+    .toolbar button { padding: 5px 6px; }
+    .clear-banner.has-next-ex #bannerNextBtn { display: none; }
   }
 
   @media (max-height: 500px) and (max-width: 960px) {
@@ -478,6 +602,7 @@
     <section class="toolbar" aria-label="Controles de juego vocal">
       <div class="tb-group">
         <button class="primary" id="micBtn">🎙 <span class="m-hide">Activar </span>voz</button>
+        <button id="exercisesBtn" title="Elegir ejercicio guiado">📚<span class="m-hide"> Ejercicios</span></button>
         <button id="spawn4Btn">🎲 +4<span class="m-hide"> Notas</span></button>
         <button id="playSeqBtn" title="Escuchar las notas puestas (Espacio)">🔊 Oír<span class="m-hide"> notas</span></button>
         <button id="sweepToggleBtn" style="display:none;">⏸<span class="m-hide"> Pausar</span></button>
@@ -490,9 +615,8 @@
         <div class="sep"></div>
 
         <div class="tb-group">
-          <button id="presetStairBtn">🪜 Escalera</button>
-          <button id="presetWaveBtn">🎢 Onda</button>
           <button id="resetHitsBtn">↺ Repetir</button>
+          <button id="orderBtn" title="Cazar las notas en orden 1→2→3 o en cualquier orden">🔢 Orden</button>
         </div>
 
         <div class="sep"></div>
@@ -537,6 +661,7 @@
 
     <div class="clear-banner" id="clearBanner" role="status" aria-live="polite">
       <span id="clearBannerText">🎉 ¡Todas atrapadas!</span>
+      <button class="primary" id="bannerNextExBtn" style="display:none;">➡ Siguiente</button>
       <button class="primary" id="bannerNextBtn">🎲 Nuevas<span class="m-hide"> notas</span></button>
       <button id="bannerReplayBtn">↺<span class="m-hide"> Repetir</span></button>
     </div>
@@ -556,6 +681,19 @@
     </div>
     <div class="note-keys" id="noteKeys"></div>
   </section>
+</div>
+
+<div class="ex-modal" id="exModal" role="dialog" aria-modal="true" aria-labelledby="exModalTitle">
+  <div class="ex-sheet">
+    <div class="ex-head">
+      <div class="ex-head-left">
+        <span id="exModalTitle">📚 Ejercicios Vocales</span>
+        <span class="ex-progress" id="exProgressPill">0 / 14</span>
+      </div>
+      <button id="exCloseBtn" title="Cerrar (Esc)">✕</button>
+    </div>
+    <div class="ex-body" id="exListBody"></div>
+  </div>
 </div>
 
 <script>
@@ -585,6 +723,87 @@
     a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12
   };
   const OFFSET_LABELS = ["A", "W", "S", "E", "D", "F", "T", "G", "Y", "H", "U", "J", "K"];
+
+  const EXERCISE_TIERS = [
+    { id: "t0", title: "Nivel 0 · Control Base (Estabilidad y micro-pasos)" },
+    { id: "t1", title: "Nivel 1 · Subir y Bajar Suave (Glissandos y colinas)" },
+    { id: "t2", title: "Nivel 2 · Saltos y Escalas" },
+    { id: "t3", title: "Nivel 3 · Melodías y Flow" }
+  ];
+
+  const EXERCISES = [
+    {
+      id: "hold-anchor", tier: "t0", title: "⚓ Ancla (Nota larga)",
+      sub: "1 nota fija · sostén 2 s", offsets: [0], holdSec: 2.0, ordered: true,
+      tip: "Inhala suave y sostén un 'mmm' parejo 2 segundos sin tambalear."
+    },
+    {
+      id: "tiny-step", tier: "t0", title: "🦶 Paso de Hormiga",
+      sub: "Do → Re · 2 notas", offsets: [0, 2], ordered: true,
+      tip: "Sube suavemente 1 tono con el mismo aire, sin empujar la garganta."
+    },
+    {
+      id: "back-forth", tier: "t0", title: "🫁 Ida y Vuelta",
+      sub: "Do → Re → Do · 3 notas", offsets: [0, 2, 0], ordered: true,
+      tip: "Sube a Re y vuelve exactamente al centro de Do sin caer por debajo."
+    },
+    {
+      id: "stair-3", tier: "t0", title: "🪜 Escalera 3 Notas",
+      sub: "Do → Re → Mi · 3 notas", offsets: [0, 2, 4], ordered: true,
+      tip: "Tres peldaños seguidos: imagina subir suave en ascensor, no en salto."
+    },
+    {
+      id: "hill-3", tier: "t1", title: "⛰️ Colina Suave",
+      sub: "Do → Mi → Do · 5 notas", offsets: [0, 2, 4, 2, 0], ordered: true,
+      tip: "Sube y baja por el mismo camino sin cortar el aire entre notas."
+    },
+    {
+      id: "mini-siren", tier: "t1", title: "🌊 Mini-Sirena",
+      sub: "La2 → Mi3 → La2 · arco", offsets: [-3, 0, 4, 0, -3], ordered: true,
+      tip: "Desliza la voz suave como sirena ('mmm' o 'uuu') de abajo a arriba y de vuelta."
+    },
+    {
+      id: "wave-4", tier: "t1", title: "🎢 Onda Vocal",
+      sub: "Do → Mi → Re → Do · 4 notas", offsets: [0, 4, 2, 0], ordered: true,
+      tip: "Salto corto hasta Mi y baja relajado escalón por escalón."
+    },
+    {
+      id: "descend-5", tier: "t1", title: "⬇️ Bajada Controlada",
+      sub: "Sol → Do · 5 notas bajando", offsets: [7, 5, 4, 2, 0], ordered: true,
+      tip: "Empieza arriba ligero (sin gritar) y baja parejo hasta descansar en Do."
+    },
+    {
+      id: "jump-third", tier: "t2", title: "🎯 Salto de Tercera",
+      sub: "Do ↔ Mi · 4 notas", offsets: [0, 4, 0, 4], ordered: true,
+      tip: "Escucha las dos notas antes de cantar; imagina la nota alta antes de emitirla."
+    },
+    {
+      id: "jump-fifth", tier: "t2", title: "🚀 Salto de Quinta",
+      sub: "Do → Sol → Mi → Do · arpegio", offsets: [0, 7, 4, 0], ordered: true,
+      tip: "Arpegio mayor clásico: mantén la mandíbula suelta en la nota alta."
+    },
+    {
+      id: "scale-5", tier: "t2", title: "🎶 Escala de 5 Notas",
+      sub: "Do → Sol → Do · 9 notas", offsets: [0, 2, 4, 5, 7, 5, 4, 2, 0], ordered: true,
+      tip: "El calentamiento clásico: sube y baja las 5 notas a ritmo parejo."
+    },
+    {
+      id: "melody-twinkle", tier: "t3", title: "⭐ Brilla Estrellita",
+      sub: "Sol2 → Re3 → Mi3 → Re3 · 7 notas", offsets: [-5, -5, 2, 2, 4, 4, 2], ordered: true,
+      tip: "Canta suave la melodía clásica manteniendo las notas repetidas bien firmes."
+    },
+    {
+      id: "melody-yellow", tier: "t3", title: "🌌 Motivo Yellow",
+      sub: "Do → Re → Fa → Do · 6 notas", offsets: [0, 2, 0, 2, 5, 0], ordered: true,
+      tip: "Frase suave estilo Yellow en tu rango cómodo: conecta el salto a Fa con aire ligero."
+    },
+    {
+      id: "singeo-flow", tier: "t3", title: "🔥 Singeo Flow",
+      sub: "Terceras trenzadas · 6 notas", offsets: [0, 4, 2, 5, 7, 4], ordered: true,
+      tip: "Trenza subidas y bajadas por terceras sin tensión en el cuello."
+    }
+  ];
+  const EXERCISE_BY_ID = Object.fromEntries(EXERCISES.map((ex) => [ex.id, ex]));
 
   const noteEn = (m) => `${SCI_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
   const noteEs = (m) => `${SOLFEGE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
@@ -668,38 +887,30 @@
     return out;
   }
 
-  function resolveInitialOrbs() {
-    if (INITIAL_URL.has("notes")) {
-      return parseUrlOrbs(INITIAL_URL.get("notes"));
-    }
-    if (Array.isArray(SAVED_UI.orbs)) {
-      return SAVED_UI.orbs
-        .filter((o) => o && Number.isInteger(o.midi) && o.midi >= 36 && o.midi <= 72)
-        .slice(0, MAX_ORBS)
-        .map((o) => ({
-          xNorm: Number.isFinite(o.xNorm) ? Math.max(0.06, Math.min(0.94, o.xNorm)) : 0.5,
-          midi: o.midi
-        }));
-    }
-    return [
-      { xNorm: 0.22, midi: 48 },
-      { xNorm: 0.48, midi: 50 },
-      { xNorm: 0.74, midi: 52 }
-    ];
-  }
-
   let nextOrbId = 1;
-  function makeOrb(xNorm, midi) {
+  function makeOrb(xNorm, midi, holdSec = 0.45) {
     return {
       id: nextOrbId++,
       xNorm: Math.max(0.06, Math.min(0.94, xNorm)),
       midi,
+      holdSec,
       hit: false,
       charge: 0,
       cooldownUntil: 0,
       pulseUntil: 0,
       hitAt: 0
     };
+  }
+
+  function exerciseOrbs(ex, minMidi) {
+    const root = minMidi + 5;
+    const hold = ex.holdSec || 0.45;
+    const n = ex.offsets.length;
+    return ex.offsets.map((off, i) => {
+      const xNorm = n === 1 ? 0.5 : 0.14 + (i / (n - 1)) * 0.72;
+      const m = Math.max(minMidi, Math.min(minMidi + SPAN, root + off));
+      return makeOrb(xNorm, m, hold);
+    });
   }
 
   const initialMode = INITIAL_URL.get("mode") === "sweep" || (!INITIAL_URL.has("mode") && SAVED_UI.mode === "sweep")
@@ -713,6 +924,44 @@
     ? urlMin
     : (Number.isInteger(savedMin) && savedMin >= 36 && savedMin <= 60 ? savedMin : 43);
 
+  const urlEx = INITIAL_URL.get("ex");
+  let initialActiveExId = EXERCISE_BY_ID[urlEx]
+    ? urlEx
+    : (!INITIAL_URL.has("ex") && EXERCISE_BY_ID[SAVED_UI.activeExerciseId] ? SAVED_UI.activeExerciseId : null);
+  if (!INITIAL_URL.has("ex") && !INITIAL_URL.has("notes") && !Array.isArray(SAVED_UI.orbs)) {
+    initialActiveExId = "stair-3";
+  }
+
+  function resolveInitialOrbs(minMidi, activeExId) {
+    const activeEx = EXERCISE_BY_ID[activeExId];
+    const hold = activeEx ? (activeEx.holdSec || 0.45) : 0.45;
+    if (INITIAL_URL.has("notes")) {
+      const parsed = parseUrlOrbs(INITIAL_URL.get("notes"));
+      return parsed.map((o) => ({ ...o, holdSec: hold }));
+    }
+    if (activeEx && INITIAL_URL.has("ex")) {
+      return exerciseOrbs(activeEx, minMidi);
+    }
+    if (Array.isArray(SAVED_UI.orbs)) {
+      return SAVED_UI.orbs
+        .filter((o) => o && Number.isInteger(o.midi) && o.midi >= 36 && o.midi <= 72)
+        .slice(0, MAX_ORBS)
+        .map((o) => ({
+          xNorm: Number.isFinite(o.xNorm) ? Math.max(0.06, Math.min(0.94, o.xNorm)) : 0.5,
+          midi: o.midi,
+          holdSec: Number.isFinite(o.holdSec) ? o.holdSec : hold
+        }));
+    }
+    return exerciseOrbs(EXERCISE_BY_ID["stair-3"], minMidi);
+  }
+
+  const initialOrdered = typeof SAVED_UI.ordered === "boolean"
+    ? SAVED_UI.ordered
+    : (initialActiveExId ? (EXERCISE_BY_ID[initialActiveExId].ordered !== false) : true);
+  const initialCompleted = Array.isArray(SAVED_UI.completedExercises)
+    ? SAVED_UI.completedExercises.filter((id) => Boolean(EXERCISE_BY_ID[id]))
+    : [];
+
   const state = {
     mode: initialMode, // free | sweep
     scale: initialScale, // major | pentatonic | chromatic
@@ -721,6 +970,9 @@
     endless: typeof SAVED_UI.endless === "boolean" ? SAVED_UI.endless : false,
     muted: typeof SAVED_UI.muted === "boolean" ? SAVED_UI.muted : false,
     keyMode: SAVED_UI.keyMode === "sound" ? "sound" : "drop",
+    activeExerciseId: initialActiveExId,
+    ordered: initialOrdered,
+    completedExercises: new Set(initialCompleted),
     streak: 0,
     bestStreak: Number.isInteger(SAVED_UI.bestStreak) && SAVED_UI.bestStreak >= 0 ? SAVED_UI.bestStreak : 0,
     sweepPaused: false,
@@ -734,7 +986,7 @@
     voiceRms: 0,
     trail: [], // { t, midi, xNorm, locked }
 
-    orbs: resolveInitialOrbs().map((o) => makeOrb(o.xNorm, o.midi)),
+    orbs: resolveInitialOrbs(initialMinMidi, initialActiveExId).map((o) => makeOrb(o.xNorm, o.midi, o.holdSec || 0.45)),
     hoverCanvas: null, // { x, y, xNorm, midi }
     drag: null, // { orb, startX, startY, moved, lastMidi }
     eraseMode: false,
@@ -883,6 +1135,8 @@
     u.searchParams.set("mode", state.mode);
     u.searchParams.set("scale", state.scale);
     u.searchParams.set("min", String(state.minMidi));
+    if (state.activeExerciseId) u.searchParams.set("ex", state.activeExerciseId);
+    else u.searchParams.delete("ex");
     const encoded = state.orbs
       .map((o) => `${o.midi}@${Math.round(o.xNorm * 100)}`)
       .join(",");
@@ -899,8 +1153,11 @@
       endless: state.endless,
       muted: state.muted,
       keyMode: state.keyMode,
+      activeExerciseId: state.activeExerciseId,
+      ordered: state.ordered,
+      completedExercises: [...state.completedExercises],
       bestStreak: state.bestStreak,
-      orbs: state.orbs.map((o) => ({ xNorm: Number(o.xNorm.toFixed(4)), midi: o.midi }))
+      orbs: state.orbs.map((o) => ({ xNorm: Number(o.xNorm.toFixed(4)), midi: o.midi, holdSec: o.holdSec || 0.45 }))
     };
     try {
       localStorage.setItem(UI_KEY, JSON.stringify(payload));
@@ -961,6 +1218,9 @@
     $("sweepToggleBtn").innerHTML = state.sweepPaused ? '▶<span class="m-hide"> Reanudar</span>' : '⏸<span class="m-hide"> Pausar</span>';
     $("eraseModeBtn").classList.toggle("active-red", state.eraseMode);
     $("eraseModeBtn").setAttribute("aria-pressed", String(state.eraseMode));
+    $("orderBtn").classList.toggle("active-purple", state.ordered);
+    $("orderBtn").setAttribute("aria-pressed", String(state.ordered));
+    $("exercisesBtn").classList.toggle("active-purple", Boolean(state.activeExerciseId));
     $("scaleSel").value = state.scale;
     $("rangePill").textContent = `${noteEs(state.minMidi)}–${noteEs(state.minMidi + SPAN)}`;
     $("tolBtn").textContent = state.tolerance === "strict" ? "🎯 ±25¢" : "😊 ±45¢";
@@ -968,11 +1228,59 @@
     $("endlessBtn").classList.toggle("active-amber", state.endless);
     $("sfxBtn").textContent = state.muted ? "🔕" : "🔔";
     $("sfxBtn").classList.toggle("active-ok", !state.muted);
+    const activeEx = EXERCISE_BY_ID[state.activeExerciseId];
     $("hintPill").textContent = state.eraseMode
       ? "Modo borrar activo · Toca una nota para quitarla"
-      : state.mode === "sweep"
-        ? "Canta justo cuando la barra toca cada nota · Clic para editar"
-        : "Clic = poner nota · Arrastra = mover · Clic der. = borrar";
+      : activeEx && activeEx.tip
+        ? `${activeEx.title}: ${activeEx.tip}`
+        : state.mode === "sweep"
+          ? "Canta justo cuando la barra toca cada nota · Clic para editar"
+          : "Clic = poner nota · Arrastra = mover · Clic der. = borrar";
+  }
+
+  function renderExercisesModal() {
+    $("exProgressPill").textContent = `${state.completedExercises.size} / ${EXERCISES.length}`;
+    $("exListBody").innerHTML = EXERCISE_TIERS.map((tier) => {
+      const items = EXERCISES.filter((ex) => ex.tier === tier.id);
+      return `
+        <section class="ex-tier">
+          <div class="ex-tier-title">${tier.title}</div>
+          <div class="ex-grid">
+            ${items.map((ex) => {
+              const isAct = state.activeExerciseId === ex.id ? "active" : "";
+              const isDone = state.completedExercises.has(ex.id) ? "done" : "";
+              const check = isDone ? '<span class="ex-card-check">✓</span>' : "";
+              return `
+                <button class="ex-card ${isAct} ${isDone}" data-ex-id="${ex.id}">
+                  <div class="ex-card-top">
+                    <span class="ex-card-title">${ex.title}</span>
+                    ${check}
+                  </div>
+                  <span class="ex-card-sub">${ex.sub}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }).join("");
+  }
+
+  function openExercisesModal() {
+    closeMobileOpts();
+    renderExercisesModal();
+    $("exModal").classList.add("open");
+  }
+
+  function closeExercisesModal() {
+    $("exModal").classList.remove("open");
+  }
+
+  function getNextExercise() {
+    if (!state.activeExerciseId) return null;
+    const idx = EXERCISES.findIndex((ex) => ex.id === state.activeExerciseId);
+    if (idx < 0 || idx + 1 >= EXERCISES.length) return null;
+    return EXERCISES[idx + 1];
   }
 
   function renderNoteStrip() {
@@ -1008,12 +1316,27 @@
 
   function hideClearBanner() {
     state.roundCleared = false;
-    $("clearBanner").classList.remove("show");
+    $("clearBanner").classList.remove("show", "has-next-ex");
+    $("bannerNextExBtn").style.display = "none";
+    $("bannerNextExBtn").className = "";
+    $("bannerNextBtn").className = "primary";
   }
 
   function showClearBanner(text) {
+    const nextEx = getNextExercise();
+    const hasNext = Boolean(nextEx);
+    const banner = $("clearBanner");
+    banner.classList.toggle("has-next-ex", hasNext);
+    $("bannerNextExBtn").style.display = hasNext ? "inline-flex" : "none";
+    if (hasNext) {
+      $("bannerNextExBtn").className = "primary";
+      $("bannerNextBtn").className = "";
+    } else {
+      $("bannerNextExBtn").className = "";
+      $("bannerNextBtn").className = "primary";
+    }
     $("clearBannerText").textContent = text;
-    $("clearBanner").classList.add("show");
+    banner.classList.add("show");
   }
 
   // ── FX Spawners ────────────────────────────────────────────────────────────
@@ -1119,8 +1442,11 @@
     cancelEndlessTimer();
     hideClearBanner();
     state.orbs = [];
+    state.activeExerciseId = null;
+    state.ordered = false;
     state.streak = 0;
     state.lockedOrbId = null;
+    updateControlsUI();
     saveUIState();
     updateHUD();
   }
@@ -1139,44 +1465,37 @@
     updateHUD();
   }
 
-  function loadEscaleraPreset() {
+  function loadExercise(exId, playFirstCue = true) {
+    const ex = EXERCISE_BY_ID[exId];
+    if (!ex) return;
     cancelEndlessTimer();
     hideClearBanner();
-    const fitsBaritone = 48 >= state.minMidi && 52 <= state.minMidi + SPAN;
-    const midis = fitsBaritone
-      ? [48, 50, 52]
-      : [
-          snapToScale(state.minMidi + 2),
-          snapToScale(state.minMidi + 5),
-          snapToScale(state.minMidi + 7)
-        ];
-    const xs = [0.22, 0.48, 0.74];
-    state.orbs = midis.map((m, i) => makeOrb(xs[i], m));
+    stopSequenceAudio();
+    state.activeExerciseId = ex.id;
+    state.ordered = ex.ordered !== false;
+    const now = performance.now();
+    state.orbs = exerciseOrbs(ex, state.minMidi).map((o) => {
+      o.cooldownUntil = now + 400;
+      return o;
+    });
+    state.lastLapTriggered.clear();
+    state.lockedOrbId = null;
+    updateControlsUI();
+    renderExercisesModal();
     saveUIState();
     updateHUD();
-  }
-
-  function loadWavePreset() {
-    cancelEndlessTimer();
-    hideClearBanner();
-    const fitsBaritone = 48 >= state.minMidi && 52 <= state.minMidi + SPAN;
-    const midis = fitsBaritone
-      ? [48, 52, 50, 48]
-      : [
-          snapToScale(state.minMidi + 2),
-          snapToScale(state.minMidi + 7),
-          snapToScale(state.minMidi + 4),
-          snapToScale(state.minMidi + 2)
-        ];
-    const xs = [0.18, 0.39, 0.61, 0.82];
-    state.orbs = midis.map((m, i) => makeOrb(xs[i], m));
-    saveUIState();
-    updateHUD();
+    if (playFirstCue && state.orbs.length) {
+      const first = state.orbs[0];
+      first.pulseUntil = now + 350;
+      playNoteTone(first.midi, 0.42, 0.14);
+    }
   }
 
   function spawnRandomRound(count = 4) {
     cancelEndlessTimer();
     hideClearBanner();
+    state.activeExerciseId = null;
+    state.ordered = false;
     const pool = scaleMidisInRange();
     const xs = count === 4 ? [0.18, 0.39, 0.61, 0.82] : [0.22, 0.48, 0.74];
     const picked = [];
@@ -1187,11 +1506,12 @@
     }
     const now = performance.now();
     state.orbs = picked.map((m, i) => {
-      const o = makeOrb(xs[i], m);
+      const o = makeOrb(xs[i], m, 0.45);
       o.cooldownUntil = now + 220;
       return o;
     });
     state.lastLapTriggered.clear();
+    updateControlsUI();
     saveUIState();
     updateHUD();
   }
@@ -1343,21 +1663,31 @@
 
     // Tolerance in semitones
     const tolSt = state.tolerance === "strict" ? 0.25 : 0.45;
+    const orderedTarget = state.ordered
+      ? [...state.orbs].filter((o) => !o.hit).sort((a, b) => a.xNorm - b.xNorm)[0] || null
+      : null;
+
     let targetOrb = null;
     if (state.micOn && state.voiceMidi != null) {
-      const candidates = state.orbs
-        .filter((o) => !o.hit && now >= o.cooldownUntil && Math.abs(state.voiceMidi - o.midi) <= tolSt)
-        .filter((o) => state.mode === "free" || Math.abs(state.sweepPos - o.xNorm) <= 0.075)
-        .sort((a, b) => a.xNorm - b.xNorm);
-      if (candidates.length) targetOrb = candidates[0];
+      if (state.mode === "free" && state.ordered) {
+        if (orderedTarget && now >= orderedTarget.cooldownUntil && Math.abs(state.voiceMidi - orderedTarget.midi) <= tolSt) {
+          targetOrb = orderedTarget;
+        }
+      } else {
+        const candidates = state.orbs
+          .filter((o) => !o.hit && now >= o.cooldownUntil && Math.abs(state.voiceMidi - o.midi) <= tolSt)
+          .filter((o) => state.mode === "free" || Math.abs(state.sweepPos - o.xNorm) <= 0.075)
+          .sort((a, b) => a.xNorm - b.xNorm);
+        if (candidates.length) targetOrb = candidates[0];
+      }
     }
 
     state.lockedOrbId = targetOrb ? targetOrb.id : null;
-    const chargeSec = state.mode === "sweep" ? 0.24 : 0.45;
 
     for (const orb of state.orbs) {
       if (orb.hit) continue;
       if (targetOrb && orb.id === targetOrb.id) {
+        const chargeSec = state.mode === "sweep" ? 0.24 : (orb.holdSec || 0.45);
         orb.charge = Math.min(1, orb.charge + dt / chargeSec);
         if (orb.charge >= 1) {
           markOrbCaught(orb, now, lay);
@@ -1371,6 +1701,11 @@
     const allClearedNow = state.orbs.length > 0 && state.orbs.every((o) => o.hit);
     if (allClearedNow && !state.roundCleared) {
       state.roundCleared = true;
+      if (state.activeExerciseId) {
+        state.completedExercises.add(state.activeExerciseId);
+        renderExercisesModal();
+        saveUIState();
+      }
       playRoundFanfare();
       spawnBurst(lay.padL + lay.plotW * 0.5, lay.padT + lay.plotH * 0.45, "#b48eff", 34);
       if (state.endless) {
@@ -1548,11 +1883,19 @@
     }
 
     // 7. Note Orbs
+    const sortedOrbs = [...state.orbs].sort((a, b) => a.xNorm - b.xNorm);
+    const stepById = new Map();
+    sortedOrbs.forEach((o, i) => stepById.set(o.id, i + 1));
+    const orderedTarget = state.ordered && state.mode === "free"
+      ? sortedOrbs.find((o) => !o.hit) || null
+      : null;
+
     for (const orb of state.orbs) {
       const p = orbScreenPos(orb, lay, now);
       const col = orbColor(orb.midi);
       const isLocked = orb.id === state.lockedOrbId;
       const isPulsing = now < orb.pulseUntil;
+      const isNextOrdered = orderedTarget && orb.id === orderedTarget.id;
 
       if (isLocked && voiceY != null) {
         c.save();
@@ -1565,11 +1908,26 @@
         c.restore();
       }
 
+      // Pulsing outer beacon on active next step in ordered mode
+      if (isNextOrdered && !orb.hit) {
+        c.save();
+        const beaconR = 25 + Math.sin(now * 0.006) * 3;
+        c.strokeStyle = "rgba(88, 213, 232, 0.55)";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(p.x, p.y, beaconR, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+
       // Outer halo
       c.save();
+      if (state.ordered && !orb.hit && orderedTarget && !isNextOrdered) {
+        c.globalAlpha = 0.58;
+      }
       const rad = orb.hit ? 19 : isLocked || isPulsing ? 22 : 20;
-      if (isLocked || isPulsing || orb.hit) {
-        c.shadowColor = orb.hit ? "#68c770" : col;
+      if (isLocked || isPulsing || orb.hit || isNextOrdered) {
+        c.shadowColor = orb.hit ? "#68c770" : isNextOrdered ? "#58d5e8" : col;
         c.shadowBlur = orb.hit ? 16 : 22;
       }
       c.beginPath();
@@ -1594,11 +1952,47 @@
       }
 
       // Label inside orb
+      c.save();
+      if (state.ordered && !orb.hit && orderedTarget && !isNextOrdered) c.globalAlpha = 0.68;
       c.fillStyle = orb.hit ? "#d6fad9" : "#fff7eb";
       c.font = "700 11.5px -apple-system, Inter, sans-serif";
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.fillText(orb.hit ? `✓ ${noteEs(orb.midi)}` : noteEs(orb.midi), p.x, p.y);
+      c.restore();
+
+      // Ordered step number badge (1, 2, 3...)
+      if (state.ordered && !orb.hit && state.orbs.length > 1) {
+        const num = stepById.get(orb.id);
+        const bx = p.x + 15;
+        const by = p.y - 16;
+        c.save();
+        c.beginPath();
+        c.arc(bx, by, 8, 0, Math.PI * 2);
+        c.fillStyle = isNextOrdered ? "#58d5e8" : "#16131e";
+        c.fill();
+        c.lineWidth = 1.4;
+        c.strokeStyle = isNextOrdered ? "#58d5e8" : col;
+        c.stroke();
+        c.fillStyle = isNextOrdered ? "#0b1116" : "#f7f2ea";
+        c.font = "800 9.5px -apple-system, Inter, sans-serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(String(num), bx, by + 0.5);
+        c.restore();
+      }
+
+      // Long-hold duration indicator
+      if (!orb.hit && (orb.holdSec || 0.45) >= 1.2) {
+        const rem = orb.charge > 0.02 ? `${Math.max(0.1, orb.holdSec * (1 - orb.charge)).toFixed(1)}s` : `${orb.holdSec.toFixed(1).replace(/\.0$/, "")}s`;
+        c.save();
+        c.fillStyle = orb.charge > 0.02 ? "#58d5e8" : "#c7bed1";
+        c.font = "700 10.5px -apple-system, Inter, sans-serif";
+        c.textAlign = "center";
+        c.textBaseline = "top";
+        c.fillText(rem, p.x, p.y + 24);
+        c.restore();
+      }
     }
 
     // 8. Live voice trail + Comet
@@ -1862,10 +2256,25 @@
     updateControlsUI();
   });
 
+  $("exercisesBtn").addEventListener("click", openExercisesModal);
+  $("exCloseBtn").addEventListener("click", closeExercisesModal);
+  $("exModal").addEventListener("click", (e) => {
+    if (e.target === $("exModal")) closeExercisesModal();
+  });
+  $("exListBody").addEventListener("click", (e) => {
+    const card = e.target.closest("button[data-ex-id]");
+    if (!card) return;
+    closeExercisesModal();
+    loadExercise(card.dataset.exId, true);
+  });
   $("spawn4Btn").addEventListener("click", () => { closeMobileOpts(); spawnRandomRound(4); });
-  $("presetStairBtn").addEventListener("click", () => { closeMobileOpts(); loadEscaleraPreset(); });
-  $("presetWaveBtn").addEventListener("click", () => { closeMobileOpts(); loadWavePreset(); });
   $("resetHitsBtn").addEventListener("click", () => { closeMobileOpts(); resetHits(); });
+  $("orderBtn").addEventListener("click", () => {
+    closeMobileOpts();
+    state.ordered = !state.ordered;
+    updateControlsUI();
+    saveUIState();
+  });
   $("clearBtn").addEventListener("click", () => { closeMobileOpts(); clearOrbs(); });
   $("eraseModeBtn").addEventListener("click", () => {
     closeMobileOpts();
@@ -1888,6 +2297,10 @@
     const nowCompactStrip = window.innerWidth <= 680 && state.scale !== "chromatic";
     if (nowCompactStrip !== lastCompactStrip) renderNoteStrip();
     else updateHUD();
+  });
+  $("bannerNextExBtn").addEventListener("click", () => {
+    const nextEx = getNextExercise();
+    if (nextEx) loadExercise(nextEx.id, true);
   });
   $("bannerNextBtn").addEventListener("click", () => spawnRandomRound(4));
   $("bannerReplayBtn").addEventListener("click", resetHits);
@@ -1953,6 +2366,10 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("exModal").classList.contains("open")) {
+      closeExercisesModal();
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;

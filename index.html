@@ -1455,11 +1455,13 @@
     const activeEx = EXERCISE_BY_ID[state.activeExerciseId];
     $("hintPill").textContent = state.eraseMode
       ? "Modo borrar activo · Toca una nota para quitarla"
-      : activeEx && activeEx.tip
-        ? `${activeEx.title}: ${activeEx.tip}`
-        : state.mode === "sweep"
-          ? "Canta justo cuando la barra toca cada nota · Clic para editar"
-          : "Clic = poner nota · Arrastra = mover · Clic der. = borrar";
+      : (state.keyMode === "sound" && !activeEx?.tip)
+        ? "🔊 Solo sonar · Toca el lienzo o teclado para oír sin poner notas"
+        : activeEx && activeEx.tip
+          ? `${activeEx.title}: ${activeEx.tip}`
+          : state.mode === "sweep"
+            ? "Canta justo cuando la barra toca cada nota · Clic para editar"
+            : "Clic = poner nota · Arrastra = mover · Clic der. = borrar";
   }
 
   function renderExercisesModal() {
@@ -2141,23 +2143,25 @@
       c.restore();
     }
 
-    // 4. Hover placement ghost (in empty canvas)
+    // 4. Hover placement / audition ghost (in empty canvas)
     if (state.hoverCanvas && !state.drag && !state.eraseMode) {
       const h = state.hoverCanvas;
       const hx = xNormToX(h.xNorm, lay);
       const hy = midiToY(h.midi, lay);
       const hCol = orbColor(h.midi);
+      const soundOnly = state.keyMode === "sound";
       c.save();
       c.globalAlpha = 0.42;
       c.strokeStyle = hCol;
       c.lineWidth = 2;
+      if (soundOnly) c.setLineDash([4, 4]);
       c.beginPath();
       c.arc(hx, hy, 18, 0, Math.PI * 2);
       c.stroke();
       c.fillStyle = hCol;
       c.font = "700 11px -apple-system, Inter, sans-serif";
       c.textAlign = "center";
-      c.fillText(`+ ${noteEs(h.midi)}`, hx, hy - 26);
+      c.fillText(`${soundOnly ? "♪" : "+"} ${noteEs(h.midi)}`, hx, hy - 26);
       c.restore();
     }
 
@@ -2502,7 +2506,11 @@
       return;
     }
     const overOrb = findOrbAt(pos.x, pos.y);
-    canvas.style.cursor = overOrb ? (state.eraseMode ? "not-allowed" : "grab") : (state.eraseMode ? "default" : "crosshair");
+    canvas.style.cursor = state.keyMode === "sound" && !state.eraseMode
+      ? "pointer"
+      : overOrb
+        ? (state.eraseMode ? "not-allowed" : "grab")
+        : (state.eraseMode ? "default" : "crosshair");
     state.hoverCanvas = overOrb ? null : { x: pos.x, y: pos.y, xNorm: pos.xNorm, midi: pos.midi };
   });
 
@@ -2519,7 +2527,7 @@
     const now = performance.now();
     if (existing) {
       const isDoubleTap = state.lastTap.orbId === existing.id && (now - state.lastTap.t) <= 320;
-      if (e.shiftKey || state.eraseMode || isDoubleTap) {
+      if (e.shiftKey || state.eraseMode || (state.keyMode !== "sound" && isDoubleTap)) {
         const p = orbScreenPos(existing, pos.lay, now);
         state.orbs = state.orbs.filter((o) => o.id !== existing.id);
         state.lastTap = { orbId: null, t: 0 };
@@ -2527,6 +2535,14 @@
         hideClearBanner();
         saveUIState();
         updateHUD();
+        return;
+      }
+      if (state.keyMode === "sound") {
+        const p = orbScreenPos(existing, pos.lay, now);
+        existing.cooldownUntil = now + 350;
+        existing.pulseUntil = now + 320;
+        playNoteTone(existing.midi, 0.48, 0.26);
+        spawnRipple(p.x, p.y, orbColor(existing.midi));
         return;
       }
       state.lastTap = { orbId: existing.id, t: now };
@@ -2539,6 +2555,14 @@
     }
     state.lastTap = { orbId: null, t: 0 };
     if (state.eraseMode) return;
+    if (state.keyMode === "sound") {
+      const sy = midiToY(pos.midi, pos.lay);
+      const col = orbColor(pos.midi);
+      playNoteTone(pos.midi, 0.48, 0.26);
+      spawnRipple(pos.x, sy, col);
+      spawnFloatText(pos.x, sy - 18, `♪ ${noteEs(pos.midi)}`, col);
+      return;
+    }
     addOrbAt(pos.xNorm, pos.midi, true);
   });
 
@@ -2549,7 +2573,7 @@
       updateHUD();
     }
     state.drag = null;
-    canvas.style.cursor = "crosshair";
+    canvas.style.cursor = state.keyMode === "sound" ? "pointer" : "crosshair";
     if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
       canvas.releasePointerCapture(e.pointerId);
     }
@@ -2615,6 +2639,7 @@
     const btn = e.target.closest("button[data-kmode]");
     if (!btn) return;
     state.keyMode = btn.dataset.kmode;
+    if (state.keyMode === "sound") state.eraseMode = false;
     updateControlsUI();
     saveUIState();
   });

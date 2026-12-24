@@ -172,20 +172,21 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 4px;
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     min-height: 44px;
     overflow-x: auto;
     scrollbar-width: none;
   }
   .toolbar::-webkit-scrollbar { display: none; }
+  .toolbar button, .toolbar select { padding: 5px 7px; }
   .tb-group {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
   }
   .sep {
@@ -201,11 +202,42 @@
     background: rgba(180, 142, 255, 0.12);
     border: 1px solid rgba(180, 142, 255, 0.34);
     border-radius: 8px;
-    padding: 4px 8px;
-    min-width: 78px;
+    padding: 4px 6px;
+    min-width: 70px;
     justify-content: center;
     display: inline-flex;
   }
+  .vol-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 1px 6px 1px 2px;
+  }
+  .vol-ctrl button {
+    border: none;
+    background: transparent;
+    padding: 4px 5px;
+    font-size: 13px;
+  }
+  #volSlider {
+    width: 52px;
+    height: 4px;
+    accent-color: var(--purple);
+    cursor: pointer;
+    margin: 0;
+  }
+  .vol-pct {
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--dim);
+    min-width: 32px;
+    text-align: right;
+  }
+  .vol-pct.boost { color: var(--acc); }
 
   /* ── Row 3: Stage Card ───────────────────────────────────────────────────── */
   .stage-card {
@@ -531,6 +563,9 @@
       border-radius: 12px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
+    .tb-secondary.open .vol-group { order: -1; width: 100%; }
+    .tb-secondary.open .vol-ctrl { flex: 1; padding: 3px 10px 3px 4px; }
+    .tb-secondary.open #volSlider { flex: 1; width: auto; height: 6px; }
     .hud-left { left: 48px; top: 6px; gap: 4px; }
     .hud-right { right: 8px; top: 6px; gap: 4px; }
     .hud-chip { padding: 3px 7px; font-size: 10.5px; }
@@ -634,10 +669,14 @@
 
         <div class="sep"></div>
 
-        <div class="tb-group">
+        <div class="tb-group vol-group">
           <button id="tolBtn" title="Tolerancia de afinación">😊 ±45¢</button>
           <button id="endlessBtn" title="Generar 4 notas nuevas al atrapar todas">∞ Infinito</button>
-          <button id="sfxBtn" class="active-ok" title="Sonido guía y premios (M)">🔔</button>
+          <div class="vol-ctrl" id="volCtrl" title="Volumen del sonido (0%–200% · M para silenciar)">
+            <button id="sfxBtn" class="active-ok" aria-pressed="false" title="Silenciar o activar sonido (M)">🔊</button>
+            <input id="volSlider" type="range" min="0" max="200" step="5" value="100" aria-label="Volumen del sonido">
+            <span class="vol-pct" id="volPct">100%</span>
+          </div>
         </div>
       </div>
     </section>
@@ -969,6 +1008,8 @@
     tolerance: SAVED_UI.tolerance === "strict" ? "strict" : "relaxed",
     endless: typeof SAVED_UI.endless === "boolean" ? SAVED_UI.endless : false,
     muted: typeof SAVED_UI.muted === "boolean" ? SAVED_UI.muted : false,
+    volume: typeof SAVED_UI.volume === "number" && Number.isFinite(SAVED_UI.volume) && SAVED_UI.volume >= 0 && SAVED_UI.volume <= 2
+      ? SAVED_UI.volume : 1.0,
     keyMode: SAVED_UI.keyMode === "sound" ? "sound" : "drop",
     activeExerciseId: initialActiveExId,
     ordered: initialOrdered,
@@ -1032,21 +1073,28 @@
     if (!actx) {
       actx = new (window.AudioContext || window.webkitAudioContext)();
       masterBus = actx.createGain();
-      masterBus.gain.value = state.muted ? 0 : 1;
-      masterBus.connect(actx.destination);
+      masterBus.gain.value = state.muted ? 0 : state.volume;
+      const limiter = actx.createDynamicsCompressor();
+      limiter.threshold.value = -6;
+      limiter.knee.value = 6;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.1;
+      masterBus.connect(limiter);
+      limiter.connect(actx.destination);
     }
     if (actx.state === "suspended") actx.resume().catch(() => {});
     return actx;
   }
 
-  function updateMasterMute() {
+  function updateMasterGain() {
     if (masterBus && actx) {
-      masterBus.gain.setTargetAtTime(state.muted ? 0 : 1, actx.currentTime, 0.015);
+      masterBus.gain.setTargetAtTime(state.muted ? 0 : state.volume, actx.currentTime, 0.015);
     }
   }
 
-  function playNoteTone(midi, dur = 0.42, vol = 0.16) {
-    if (state.muted) return;
+  function playNoteTone(midi, dur = 0.42, vol = 0.26) {
+    if (state.muted || state.volume <= 0) return;
     const ac = ctx();
     const now = ac.currentTime;
     const f = midiToHz(midi);
@@ -1076,14 +1124,14 @@
   }
 
   function playPopChime(midi) {
-    if (state.muted) return;
+    if (state.muted || state.volume <= 0) return;
     const ac = ctx();
     const notes = [midi, midi + 12];
     notes.forEach((m, idx) => {
       const now = ac.currentTime + idx * 0.055;
       const g = ac.createGain();
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.12, now + 0.01);
+      g.gain.linearRampToValueAtTime(0.19, now + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
       g.connect(masterBus);
       const o = ac.createOscillator();
@@ -1096,10 +1144,10 @@
   }
 
   function playRoundFanfare() {
-    if (state.muted) return;
+    if (state.muted || state.volume <= 0) return;
     const root = clampMinMidi(state.minMidi) + 5;
     [root, root + 4, root + 7, root + 12].forEach((m, i) => {
-      setTimeout(() => playNoteTone(m, 0.38, 0.11), i * 75);
+      setTimeout(() => playNoteTone(m, 0.38, 0.17), i * 75);
     });
   }
 
@@ -1152,6 +1200,7 @@
       tolerance: state.tolerance,
       endless: state.endless,
       muted: state.muted,
+      volume: state.volume,
       keyMode: state.keyMode,
       activeExerciseId: state.activeExerciseId,
       ordered: state.ordered,
@@ -1226,8 +1275,14 @@
     $("tolBtn").textContent = state.tolerance === "strict" ? "🎯 ±25¢" : "😊 ±45¢";
     $("tolBtn").classList.toggle("active-purple", state.tolerance === "strict");
     $("endlessBtn").classList.toggle("active-amber", state.endless);
-    $("sfxBtn").textContent = state.muted ? "🔕" : "🔔";
-    $("sfxBtn").classList.toggle("active-ok", !state.muted);
+    const effVol = state.muted ? 0 : state.volume;
+    const pct = Math.round(effVol * 100);
+    $("sfxBtn").textContent = effVol === 0 ? "🔇" : effVol < 0.7 ? "🔉" : "🔊";
+    $("sfxBtn").classList.toggle("active-ok", effVol > 0);
+    $("sfxBtn").setAttribute("aria-pressed", String(effVol === 0));
+    $("volSlider").value = String(pct);
+    $("volPct").textContent = `${pct}%`;
+    $("volPct").classList.toggle("boost", effVol > 1.05);
     const activeEx = EXERCISE_BY_ID[state.activeExerciseId];
     $("hintPill").textContent = state.eraseMode
       ? "Modo borrar activo · Toca una nota para quitarla"
@@ -1487,7 +1542,7 @@
     if (playFirstCue && state.orbs.length) {
       const first = state.orbs[0];
       first.pulseUntil = now + 350;
-      playNoteTone(first.midi, 0.42, 0.14);
+      playNoteTone(first.midi, 0.42, 0.22);
     }
   }
 
@@ -1533,7 +1588,7 @@
         const now = performance.now();
         orb.pulseUntil = now + 380;
         orb.cooldownUntil = now + 450;
-        playNoteTone(orb.midi, 0.42, 0.16);
+        playNoteTone(orb.midi, 0.42, 0.26);
         const rect = $("playCanvas").getBoundingClientRect();
         const lay = canvasLayout(rect.width, rect.height);
         spawnRipple(xNormToX(orb.xNorm, lay), midiToY(orb.midi, lay), orbColor(orb.midi));
@@ -1644,7 +1699,7 @@
           state.lastLapTriggered.add(orb.id);
           orb.pulseUntil = now + 260;
           orb.cooldownUntil = now + 280;
-          playNoteTone(orb.midi, 0.28, 0.10);
+          playNoteTone(orb.midi, 0.28, 0.16);
         }
       }
     }
@@ -2339,11 +2394,33 @@
     saveUIState();
   });
 
-  $("sfxBtn").addEventListener("click", () => {
-    state.muted = !state.muted;
-    updateMasterMute();
+  function toggleMute() {
+    if (state.muted || state.volume === 0) {
+      state.muted = false;
+      if (state.volume === 0) state.volume = 1.0;
+    } else {
+      state.muted = true;
+    }
+    updateMasterGain();
     updateControlsUI();
     saveUIState();
+  }
+
+  $("sfxBtn").addEventListener("click", toggleMute);
+
+  $("volSlider").addEventListener("input", (e) => {
+    const v = Math.max(0, Math.min(2, Number(e.target.value) / 100));
+    state.volume = v;
+    state.muted = v === 0;
+    updateMasterGain();
+    updateControlsUI();
+    saveUIState();
+  });
+
+  $("volSlider").addEventListener("change", () => {
+    if (!state.muted && state.volume > 0) {
+      playNoteTone(state.orbs[0]?.midi ?? (state.minMidi + 5), 0.25, 0.24);
+    }
   });
 
   function triggerStripMidi(midi) {
@@ -2355,7 +2432,7 @@
     if (state.keyMode === "drop") {
       addOrbAt(nextSmartXNorm(), midi, true);
     } else {
-      playNoteTone(midi, 0.48, 0.17);
+      playNoteTone(midi, 0.48, 0.28);
     }
   }
 
@@ -2381,10 +2458,7 @@
     }
     if (k === "m") {
       e.preventDefault();
-      state.muted = !state.muted;
-      updateMasterMute();
-      updateControlsUI();
-      saveUIState();
+      toggleMute();
       return;
     }
     if (Object.prototype.hasOwnProperty.call(KEY_TO_OFFSET, k)) {

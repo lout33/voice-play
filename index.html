@@ -834,6 +834,7 @@
     </div>
 
     <div class="top-links" id="topLinks">
+      <a id="titubeoLink" href="/titubeo"><button class="ghost">🎤 Titubeo</button></a>
       <a id="coachLink" href="/coach"><button class="ghost">🎓 AI Coach</button></a>
       <a id="liveLink" href="/live"><button class="ghost">🎙️ Live Voice</button></a>
       <a id="hummingLink" href="/humming"><button class="ghost">🌊 Humming Flow</button></a>
@@ -948,7 +949,7 @@
     <div class="ex-head">
       <div class="ex-head-left">
         <span id="exModalTitle">📚 Ejercicios<span class="m-hide"> Vocales</span></span>
-        <span class="ex-progress" id="exProgressPill">0 / 15</span>
+        <span class="ex-progress" id="exProgressPill">0 / 20</span>
       </div>
       <div class="ex-head-right">
         <button class="primary" id="openSaveExBtn" title="Guardar las notas actuales del lienzo como ejercicio">＋ Guardar<span class="m-hide"> actual</span></button>
@@ -1013,7 +1014,8 @@
     { id: "t0", title: "Nivel 0 · Control Base (Estabilidad y micro-pasos)" },
     { id: "t1", title: "Nivel 1 · Subir y Bajar Suave (Glissandos y colinas)" },
     { id: "t2", title: "Nivel 2 · Saltos y Escalas" },
-    { id: "t3", title: "Nivel 3 · Melodías y Flow" }
+    { id: "t3", title: "Nivel 3 · Melodías y Flow" },
+    { id: "t4", title: "🎤 Pack Titubeo · Tiroteo RMX (Melodías reales)" }
   ];
 
   const EXERCISES = [
@@ -1091,6 +1093,31 @@
       id: "singeo-flow", tier: "t3", title: "🔥 Singeo Flow",
       sub: "Terceras trenzadas · 6 notas", offsets: [0, 4, 2, 5, 7, 4], ordered: true,
       tip: "Trenza subidas y bajadas por terceras sin tensión en el cuello."
+    },
+    {
+      id: "titubeo-v1a", tier: "t4", title: "🎤 V1A · Bajada Íntima",
+      sub: "Fa → Mi → Do → Re → Do · 5 notas", offsets: [5, 4, 0, 2, 0], ordered: true,
+      tip: "Cuando tú piensas: arranca arriba ligero y baja suave sin golpear."
+    },
+    {
+      id: "titubeo-v1c", tier: "t4", title: "🌊 V1C · Melisma en Bajada",
+      sub: "Mi → Re → Mi → Sol → Re · 5 notas", offsets: [4, 2, 4, 7, 2], ordered: true,
+      tip: "Me dijiste que te vas: desliza la bajada del '-á' con aire continuo."
+    },
+    {
+      id: "titubeo-hook", tier: "t4", title: "⚡ Hook · Groove + Brille ↑",
+      sub: "Re → Mi → Re → Mi → Sol · 5 notas", offsets: [2, 4, 2, 4, 7], ordered: true,
+      tip: "Seco y al frente (+4 dB): marca el ritmo y sube limpio al pico en 'brille'."
+    },
+    {
+      id: "titubeo-chorus", tier: "t4", title: "❄️ Coro · Salto Titubeo",
+      sub: "Do → Re → Mi → Sol → Re → Do · 6 notas", offsets: [0, 2, 4, 7, 2, 0], ordered: true,
+      tip: "El corazón del tema: salta limpio a la 5.ª en 'ti-tu-BE-o' y aterriza estable."
+    },
+    {
+      id: "titubeo-bridge", tier: "t4", title: "🌉 Puente · Arco de Pol",
+      sub: "Mi → Fa → Mi → Re → Do · 5 notas", offsets: [4, 5, 4, 2, 0], ordered: true,
+      tip: "Brilla arriba y baja peldaño a peldaño hasta descansar en la tónica."
     }
   ];
   const EXERCISE_BY_ID = Object.fromEntries(EXERCISES.map((ex) => [ex.id, ex]));

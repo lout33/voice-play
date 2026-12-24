@@ -593,6 +593,126 @@
     font-weight: 500;
     color: var(--dim);
   }
+  .ex-head { flex-wrap: wrap; }
+  .ex-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ex-form {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    background: #17141d;
+    border-bottom: 1px solid rgba(180, 142, 255, 0.3);
+  }
+  .ex-form.open { display: flex; }
+  .ex-form-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ex-form input, .ex-form select {
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .ex-form input:focus, .ex-form select:focus {
+    border-color: var(--purple);
+  }
+  .ex-form-title-in { flex: 1 1 180px; min-width: 0; }
+  .ex-form-hold-in { flex: 0 0 auto; }
+  .ex-form-tip-in { width: 100%; }
+  .ex-form-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ex-form-meta {
+    font-size: 11.5px;
+    color: var(--dim);
+  }
+  .ex-form-err {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #ffb8b3;
+    display: none;
+    margin-top: 2px;
+  }
+  .ex-form-err.show { display: block; }
+  .ex-form-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .ex-card-row {
+    display: flex;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .ex-card-row .ex-card {
+    flex: 1;
+    min-width: 0;
+  }
+  .ex-card-ops {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .ex-op-btn {
+    flex: 1;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ex-op-btn.confirm-del {
+    background: rgba(229, 86, 77, 0.25);
+    border-color: var(--danger);
+    color: #ffd4d1;
+    font-weight: 700;
+    padding: 4px 9px;
+  }
+  .edit-bar {
+    position: absolute;
+    left: 50%;
+    top: 52px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(24, 20, 34, 0.94);
+    border: 1px solid rgba(240, 168, 62, 0.62);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), 0 0 22px rgba(240, 168, 62, 0.22);
+    z-index: 4;
+    backdrop-filter: blur(10px);
+    max-width: calc(100% - 104px);
+  }
+  .edit-bar.show { display: flex; }
+  .edit-bar span {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffe8c2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .edit-bar button { padding: 4px 10px; font-size: 12px; flex-shrink: 0; }
   @media (max-width: 560px) {
     .ex-grid { grid-template-columns: 1fr; }
   }
@@ -651,6 +771,18 @@
     }
     .clear-banner span { font-size: 12px; white-space: nowrap; }
     .clear-banner button { font-size: 11.5px; padding: 5px 8px; }
+    .edit-bar {
+      left: 48px;
+      right: 10px;
+      transform: none;
+      top: 38px;
+      padding: 5px 9px;
+      gap: 6px;
+      justify-content: space-between;
+      max-width: none;
+    }
+    .edit-bar span { font-size: 11.5px; }
+    .edit-bar button { font-size: 11.5px; padding: 5px 8px; min-height: 28px; }
     .note-strip-card { padding: 6px 8px 8px; gap: 5px; }
     .kbd-hint { display: none; }
     .note-keys { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -786,6 +918,13 @@
     </div>
 
     <div class="flow-chip" id="flowChip" aria-live="off">⚡ 2.2s</div>
+
+    <div class="edit-bar" id="editBar" role="region" aria-label="Editando ejercicio personalizado">
+      <span id="editBarText">✏️ Editando ejercicio</span>
+      <button class="primary" id="editSaveBtn" title="Guardar las notas actuales en este ejercicio">💾 Guardar</button>
+      <button id="editMetaBtn" title="Editar nombre, consejo o sostén">⚙️</button>
+      <button id="editCancelBtn" title="Salir sin guardar cambios de notas">✕</button>
+    </div>
   </section>
 
   <!-- Row 4: Interactive Mini Note Bar -->
@@ -808,11 +947,36 @@
   <div class="ex-sheet">
     <div class="ex-head">
       <div class="ex-head-left">
-        <span id="exModalTitle">📚 Ejercicios Vocales</span>
-        <span class="ex-progress" id="exProgressPill">0 / 14</span>
+        <span id="exModalTitle">📚 Ejercicios<span class="m-hide"> Vocales</span></span>
+        <span class="ex-progress" id="exProgressPill">0 / 15</span>
       </div>
-      <button id="exCloseBtn" title="Cerrar (Esc)">✕</button>
+      <div class="ex-head-right">
+        <button class="primary" id="openSaveExBtn" title="Guardar las notas actuales del lienzo como ejercicio">＋ Guardar<span class="m-hide"> actual</span></button>
+        <button id="exCloseBtn" title="Cerrar (Esc)">✕</button>
+      </div>
     </div>
+    <form class="ex-form" id="exForm" novalidate>
+      <div class="ex-form-row">
+        <input class="ex-form-title-in" id="exFormTitle" type="text" maxlength="44" placeholder="Nombre del ejercicio (ej. Mi Bajada Suave)" required>
+        <select class="ex-form-hold-in" id="exFormHold" aria-label="Duración por nota">
+          <option value="">Normal</option>
+          <option value="1.5">Sostén 1.5s</option>
+          <option value="2">Sostén 2s</option>
+          <option value="3">Sostén 3s</option>
+        </select>
+      </div>
+      <input class="ex-form-tip-in" id="exFormTip" type="text" maxlength="140" placeholder="Consejo vocal opcional (ej. Empieza suave sin empujar)">
+      <div class="ex-form-foot">
+        <div>
+          <div class="ex-form-meta" id="exFormMeta">0 notas del lienzo</div>
+          <div class="ex-form-err" id="exFormErr"></div>
+        </div>
+        <div class="ex-form-actions">
+          <button type="button" id="exFormCancelBtn">Cancelar</button>
+          <button type="submit" class="primary" id="exFormSaveBtn">💾 Guardar</button>
+        </div>
+      </div>
+    </form>
     <div class="ex-body" id="exListBody"></div>
   </div>
 </div>
@@ -874,6 +1038,11 @@
       tip: "Tres peldaños seguidos: imagina subir suave en ascensor, no en salto."
     },
     {
+      id: "stair-down-3", tier: "t0", title: "📉 Escalera de Bajada",
+      sub: "Mi → Re → Do · 3 notas bajando", offsets: [4, 2, 0], ordered: true,
+      tip: "Arranca suave en Mi sin empujar y baja peldaño a peldaño hasta descansar en Do."
+    },
+    {
       id: "hill-3", tier: "t1", title: "⛰️ Colina Suave",
       sub: "Do → Mi → Do · 5 notas", offsets: [0, 2, 4, 2, 0], ordered: true,
       tip: "Sube y baja por el mismo camino sin cortar el aire entre notas."
@@ -931,6 +1100,68 @@
   const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const hzToMidi = (f) => 69 + 12 * Math.log2(f / 440);
   const orbColor = (m) => ORB_COLORS[((m % 12) + 12) % 12];
+  const escHtml = (s) => String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  let customExercises = [];
+  let customCounter = 1;
+  function allExercises() {
+    return [...customExercises, ...EXERCISES];
+  }
+  function getExerciseById(id) {
+    if (!id) return null;
+    return customExercises.find((ex) => ex.id === id) || EXERCISE_BY_ID[id] || null;
+  }
+  function formatCustomSub(notes, holdSec = null) {
+    const n = notes.length;
+    const holdLabel = holdSec ? ` · sostén ${holdSec}s` : "";
+    if (!n) return "Sin notas";
+    if (n === 1) return `${noteEs(notes[0].midi)} · ${holdSec ? `sostén ${holdSec}s` : "1 nota"}`;
+    if (n <= 4) return `${notes.map((o) => noteEs(o.midi)).join(" → ")} · ${n} notas${holdLabel}`;
+    return `${noteEs(notes[0].midi)} … ${noteEs(notes[n - 1].midi)} · ${n} notas${holdLabel}`;
+  }
+  function sanitizeCustomExercises(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of rawList) {
+      if (!item || typeof item.id !== "string" || !item.id.startsWith("custom-") || seen.has(item.id)) continue;
+      const title = typeof item.title === "string" ? item.title.trim().slice(0, 44) : "";
+      if (!title || !Array.isArray(item.notes)) continue;
+      const notes = item.notes
+        .filter((o) => o && Number.isInteger(o.midi) && o.midi >= 36 && o.midi <= 72)
+        .slice(0, MAX_ORBS)
+        .map((o) => ({
+          xNorm: Number.isFinite(o.xNorm) ? Math.max(0.06, Math.min(0.94, Number(o.xNorm))) : 0.5,
+          midi: o.midi
+        }))
+        .sort((a, b) => a.xNorm - b.xNorm);
+      if (!notes.length) continue;
+      const holdNum = Number(item.holdSec);
+      const holdSec = Number.isFinite(holdNum) && holdNum >= 1.0 && holdNum <= 5.0 ? holdNum : null;
+      const baseNum = Number(item.baseMinMidi);
+      const baseMinMidi = Number.isInteger(baseNum) && baseNum >= 36 && baseNum <= 60 ? baseNum : 43;
+      const tip = typeof item.tip === "string" ? item.tip.trim().slice(0, 140) : "";
+      seen.add(item.id);
+      out.push({
+        id: item.id,
+        custom: true,
+        tier: "custom",
+        title,
+        sub: formatCustomSub(notes, holdSec),
+        tip,
+        holdSec,
+        ordered: item.ordered !== false,
+        baseMinMidi,
+        notes
+      });
+      if (out.length >= 40) break;
+    }
+    return out;
+  }
 
   // YIN pitch detector
   function yin(buf, sr) {
@@ -988,6 +1219,7 @@
 
   const INITIAL_URL = new URLSearchParams(window.location.search);
   const SAVED_UI = loadSavedUI();
+  customExercises = sanitizeCustomExercises(SAVED_UI.customExercises);
 
   function clampMinMidi(m) {
     return Math.max(36, Math.min(60, m));
@@ -1026,8 +1258,16 @@
   }
 
   function exerciseOrbs(ex, minMidi) {
-    const root = minMidi + 5;
     const hold = ex.holdSec || null;
+    if (Array.isArray(ex.notes) && ex.notes.length) {
+      const base = Number.isInteger(ex.baseMinMidi) ? ex.baseMinMidi : minMidi;
+      const delta = minMidi - base;
+      return ex.notes.map((n) => {
+        const m = Math.max(minMidi, Math.min(minMidi + SPAN, n.midi + delta));
+        return makeOrb(n.xNorm, m, hold);
+      });
+    }
+    const root = minMidi + 5;
     const n = ex.offsets.length;
     return ex.offsets.map((off, i) => {
       const xNorm = n === 1 ? 0.5 : 0.14 + (i / (n - 1)) * 0.72;
@@ -1052,15 +1292,15 @@
     : (Number.isInteger(savedMin) && savedMin >= 36 && savedMin <= 60 ? savedMin : 43);
 
   const urlEx = INITIAL_URL.get("ex");
-  let initialActiveExId = EXERCISE_BY_ID[urlEx]
+  let initialActiveExId = getExerciseById(urlEx)
     ? urlEx
-    : (!INITIAL_URL.has("ex") && EXERCISE_BY_ID[SAVED_UI.activeExerciseId] ? SAVED_UI.activeExerciseId : null);
+    : (!INITIAL_URL.has("ex") && getExerciseById(SAVED_UI.activeExerciseId) ? SAVED_UI.activeExerciseId : null);
   if (!INITIAL_URL.has("ex") && !INITIAL_URL.has("notes") && !Array.isArray(SAVED_UI.orbs)) {
     initialActiveExId = "stair-3";
   }
 
   function resolveInitialOrbs(minMidi, activeExId) {
-    const activeEx = EXERCISE_BY_ID[activeExId];
+    const activeEx = getExerciseById(activeExId);
     const hold = activeEx ? (activeEx.holdSec || null) : null;
     if (INITIAL_URL.has("notes")) {
       const parsed = parseUrlOrbs(INITIAL_URL.get("notes"));
@@ -1086,11 +1326,11 @@
 
   const initialOrdered = typeof SAVED_UI.ordered === "boolean"
     ? SAVED_UI.ordered
-    : (initialActiveExId ? (EXERCISE_BY_ID[initialActiveExId].ordered !== false) : true);
+    : (initialActiveExId ? (getExerciseById(initialActiveExId).ordered !== false) : true);
   const initialProBestTimes = {};
   if (SAVED_UI.proBestTimes && typeof SAVED_UI.proBestTimes === "object") {
     for (const [k, v] of Object.entries(SAVED_UI.proBestTimes)) {
-      if (EXERCISE_BY_ID[k] && typeof v === "number" && Number.isFinite(v) && v > 0) {
+      if (getExerciseById(k) && typeof v === "number" && Number.isFinite(v) && v > 0) {
         initialProBestTimes[k] = v;
       }
     }
@@ -1098,7 +1338,7 @@
   const initialProCounts = {};
   if (SAVED_UI.proCounts && typeof SAVED_UI.proCounts === "object") {
     for (const [k, v] of Object.entries(SAVED_UI.proCounts)) {
-      if (EXERCISE_BY_ID[k] && Number.isInteger(v) && v > 0) {
+      if (getExerciseById(k) && Number.isInteger(v) && v > 0) {
         initialProCounts[k] = v;
       }
     }
@@ -1121,6 +1361,7 @@
       ? SAVED_UI.volume : 1.0,
     keyMode: SAVED_UI.keyMode === "sound" ? "sound" : "drop",
     activeExerciseId: initialActiveExId,
+    editingExerciseId: null,
     ordered: initialOrdered,
     proCounts: initialProCounts,
     proBestTimes: initialProBestTimes,
@@ -1354,6 +1595,7 @@
       volume: state.volume,
       keyMode: state.keyMode,
       activeExerciseId: state.activeExerciseId,
+      customExercises,
       ordered: state.ordered,
       proCounts: state.proCounts,
       proBestTimes: state.proBestTimes,
@@ -1452,7 +1694,15 @@
     $("volSlider").value = String(pct);
     $("volPct").textContent = `${pct}%`;
     $("volPct").classList.toggle("boost", effVol > 1.05);
-    const activeEx = EXERCISE_BY_ID[state.activeExerciseId];
+    const activeEx = getExerciseById(state.activeExerciseId);
+    const editEx = getExerciseById(state.editingExerciseId);
+    const bannerShowing = $("clearBanner").classList.contains("show");
+    if (editEx && !bannerShowing) {
+      $("editBarText").textContent = `✏️ ${editEx.title}`;
+      $("editBar").classList.add("show");
+    } else {
+      $("editBar").classList.remove("show");
+    }
     $("hintPill").textContent = state.eraseMode
       ? "Modo borrar activo · Toca una nota para quitarla"
       : (state.keyMode === "sound" && !activeEx?.tip)
@@ -1464,54 +1714,182 @@
             : "Clic = poner nota · Arrastra = mover · Clic der. = borrar";
   }
 
+  let formMode = null; // null | { kind: "create" } | { kind: "meta", exId: string }
+  let pendingDeleteId = null;
+
+  function renderExerciseCardHtml(ex, isCustom) {
+    const isAct = state.activeExerciseId === ex.id ? "active" : "";
+    const proCount = state.proCounts[ex.id] || 0;
+    const isProDone = proCount > 0 ? "pro-done" : "";
+    const proTag = proCount > 0 ? `<span class="ex-card-pro-tag">🔥 PRO ×${proCount}</span>` : "";
+    const bestPro = proCount > 0 ? state.proBestTimes[ex.id] : null;
+    const timeBadge = bestPro != null ? `<span class="ex-card-pro">⚡ ${Number(bestPro).toFixed(1)}s</span>` : "";
+    const cardBtn = `
+      <button class="ex-card ${isAct} ${isProDone}" data-ex-id="${escHtml(ex.id)}">
+        <div class="ex-card-top">
+          <span class="ex-card-title">${escHtml(ex.title)}</span>
+          <span class="ex-card-badges">${proTag}${timeBadge}</span>
+        </div>
+        <span class="ex-card-sub">${escHtml(ex.sub)}</span>
+      </button>
+    `;
+    if (!isCustom) return cardBtn;
+    const isConfirm = pendingDeleteId === ex.id;
+    return `
+      <div class="ex-card-row">
+        ${cardBtn}
+        <div class="ex-card-ops">
+          <button class="ex-op-btn ex-edit-btn" data-edit-ex="${escHtml(ex.id)}" title="Editar notas en lienzo y detalles">✏️</button>
+          <button class="ex-op-btn ex-del-btn ${isConfirm ? "confirm-del" : ""}" data-del-ex="${escHtml(ex.id)}" title="${isConfirm ? "Toca otra vez para borrar" : "Borrar ejercicio"}">${isConfirm ? "¿Borrar?" : "🗑"}</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderExercisesModal() {
-    const proMastered = EXERCISES.filter((ex) => (state.proCounts[ex.id] || 0) > 0).length;
-    const totalProClears = EXERCISES.reduce((sum, ex) => sum + (state.proCounts[ex.id] || 0), 0);
-    $("exProgressPill").textContent = `🔥 ${proMastered} / ${EXERCISES.length} Pro · ${totalProClears}×`;
-    $("exListBody").innerHTML = EXERCISE_TIERS.map((tier) => {
+    const all = allExercises();
+    const proMastered = all.filter((ex) => (state.proCounts[ex.id] || 0) > 0).length;
+    const totalProClears = all.reduce((sum, ex) => sum + (state.proCounts[ex.id] || 0), 0);
+    $("exProgressPill").textContent = `🔥 ${proMastered} / ${all.length} Pro · ${totalProClears}×`;
+    const sections = [];
+    if (customExercises.length) {
+      sections.push(`
+        <section class="ex-tier">
+          <div class="ex-tier-title">⭐ Mis Ejercicios (${customExercises.length})</div>
+          <div class="ex-grid">
+            ${customExercises.map((ex) => renderExerciseCardHtml(ex, true)).join("")}
+          </div>
+        </section>
+      `);
+    }
+    for (const tier of EXERCISE_TIERS) {
       const items = EXERCISES.filter((ex) => ex.tier === tier.id);
-      return `
+      sections.push(`
         <section class="ex-tier">
           <div class="ex-tier-title">${tier.title}</div>
           <div class="ex-grid">
-            ${items.map((ex) => {
-              const isAct = state.activeExerciseId === ex.id ? "active" : "";
-              const proCount = state.proCounts[ex.id] || 0;
-              const isProDone = proCount > 0 ? "pro-done" : "";
-              const proTag = proCount > 0 ? `<span class="ex-card-pro-tag">🔥 PRO ×${proCount}</span>` : "";
-              const bestPro = proCount > 0 ? state.proBestTimes[ex.id] : null;
-              const timeBadge = bestPro != null ? `<span class="ex-card-pro">⚡ ${Number(bestPro).toFixed(1)}s</span>` : "";
-              return `
-                <button class="ex-card ${isAct} ${isProDone}" data-ex-id="${ex.id}">
-                  <div class="ex-card-top">
-                    <span class="ex-card-title">${ex.title}</span>
-                    <span class="ex-card-badges">${proTag}${timeBadge}</span>
-                  </div>
-                  <span class="ex-card-sub">${ex.sub}</span>
-                </button>
-              `;
-            }).join("")}
+            ${items.map((ex) => renderExerciseCardHtml(ex, false)).join("")}
           </div>
         </section>
-      `;
-    }).join("");
+      `);
+    }
+    $("exListBody").innerHTML = sections.join("");
+  }
+
+  function openExForm(mode) {
+    formMode = mode;
+    const errEl = $("exFormErr");
+    errEl.textContent = "";
+    errEl.classList.remove("show");
+    if (mode.kind === "meta") {
+      const ex = getExerciseById(mode.exId);
+      if (!ex) return;
+      $("exFormTitle").value = ex.title;
+      $("exFormHold").value = ex.holdSec ? String(ex.holdSec) : "";
+      $("exFormTip").value = ex.tip || "";
+      $("exFormMeta").textContent = `Editando detalles · ${ex.sub}`;
+      $("exFormSaveBtn").textContent = "💾 Actualizar";
+    } else {
+      const sorted = [...state.orbs].sort((a, b) => a.xNorm - b.xNorm);
+      $("exFormTitle").value = "";
+      $("exFormHold").value = "";
+      $("exFormTip").value = "";
+      $("exFormMeta").textContent = sorted.length
+        ? `${sorted.length} notas del lienzo · ${formatCustomSub(sorted, null)}`
+        : "Lienzo vacío";
+      $("exFormSaveBtn").textContent = "💾 Guardar";
+      if (!sorted.length) {
+        errEl.textContent = "Pon al menos 1 nota en el lienzo antes de guardar.";
+        errEl.classList.add("show");
+      }
+    }
+    $("exForm").classList.add("open");
+    setTimeout(() => $("exFormTitle").focus(), 20);
+  }
+
+  function closeExForm() {
+    formMode = null;
+    $("exForm").classList.remove("open");
+    $("exFormErr").textContent = "";
+    $("exFormErr").classList.remove("show");
+  }
+
+  function startEditingCustomExercise(exId) {
+    const ex = getExerciseById(exId);
+    if (!ex || !ex.custom) return;
+    closeExercisesModal();
+    loadExercise(ex.id, true);
+    state.editingExerciseId = ex.id;
+    state.eraseMode = false;
+    if (state.keyMode === "sound") state.keyMode = "drop";
+    updateControlsUI();
+    updateHUD();
+  }
+
+  function saveEditedCanvasNotes() {
+    const ex = getExerciseById(state.editingExerciseId);
+    if (!ex || !ex.custom) {
+      state.editingExerciseId = null;
+      updateControlsUI();
+      return;
+    }
+    const sorted = [...state.orbs]
+      .sort((a, b) => a.xNorm - b.xNorm)
+      .slice(0, MAX_ORBS)
+      .map((o) => ({ xNorm: Number(o.xNorm.toFixed(4)), midi: o.midi }));
+    if (!sorted.length) {
+      $("hintPill").textContent = "⚠️ Pon al menos 1 nota antes de guardar";
+      const rect = $("playCanvas").getBoundingClientRect();
+      spawnFloatText(rect.width * 0.5, rect.height * 0.4, "⚠️ Pon al menos 1 nota", "#ffb8b3");
+      return;
+    }
+    ex.notes = sorted;
+    ex.baseMinMidi = state.minMidi;
+    ex.sub = formatCustomSub(sorted, ex.holdSec);
+    state.editingExerciseId = null;
+    state.activeExerciseId = ex.id;
+    state.ordered = true;
+    saveUIState();
+    updateControlsUI();
+    renderExercisesModal();
+    updateHUD();
+    const rect = $("playCanvas").getBoundingClientRect();
+    spawnFloatText(rect.width * 0.5, rect.height * 0.35, `💾 Guardado: ${ex.title}`, "#68c770");
+  }
+
+  function deleteCustomExercise(exId) {
+    customExercises = customExercises.filter((ex) => ex.id !== exId);
+    delete state.proCounts[exId];
+    delete state.proBestTimes[exId];
+    if (state.editingExerciseId === exId) state.editingExerciseId = null;
+    if (state.activeExerciseId === exId) state.activeExerciseId = null;
+    pendingDeleteId = null;
+    saveUIState();
+    updateControlsUI();
+    renderExercisesModal();
+    updateHUD();
   }
 
   function openExercisesModal() {
     closeMobileOpts();
+    pendingDeleteId = null;
+    closeExForm();
     renderExercisesModal();
     $("exModal").classList.add("open");
   }
 
   function closeExercisesModal() {
+    pendingDeleteId = null;
+    closeExForm();
     $("exModal").classList.remove("open");
   }
 
   function getNextExercise() {
     if (!state.activeExerciseId) return null;
-    const idx = EXERCISES.findIndex((ex) => ex.id === state.activeExerciseId);
-    if (idx < 0 || idx + 1 >= EXERCISES.length) return null;
-    return EXERCISES[idx + 1];
+    const all = allExercises();
+    const idx = all.findIndex((ex) => ex.id === state.activeExerciseId);
+    if (idx < 0 || idx + 1 >= all.length) return null;
+    return all[idx + 1];
   }
 
   function renderNoteStrip() {
@@ -1551,6 +1929,7 @@
     $("bannerNextExBtn").style.display = "none";
     $("bannerNextExBtn").className = "";
     $("bannerNextBtn").className = "primary";
+    if (getExerciseById(state.editingExerciseId)) $("editBar").classList.add("show");
   }
 
   function showClearBanner(text) {
@@ -1568,6 +1947,7 @@
     }
     $("clearBannerText").textContent = text;
     banner.classList.add("show");
+    $("editBar").classList.remove("show");
   }
 
   // ── FX Spawners ────────────────────────────────────────────────────────────
@@ -1674,8 +2054,10 @@
     hideClearBanner();
     clearFlowRun();
     state.orbs = [];
-    state.activeExerciseId = null;
-    state.ordered = false;
+    if (!state.editingExerciseId) {
+      state.activeExerciseId = null;
+      state.ordered = false;
+    }
     state.streak = 0;
     state.lockedOrbId = null;
     updateControlsUI();
@@ -1699,12 +2081,15 @@
   }
 
   function loadExercise(exId, playFirstCue = true) {
-    const ex = EXERCISE_BY_ID[exId];
+    const ex = getExerciseById(exId);
     if (!ex) return;
     cancelEndlessTimer();
     hideClearBanner();
     clearFlowRun();
     stopSequenceAudio();
+    if (state.editingExerciseId && state.editingExerciseId !== ex.id) {
+      state.editingExerciseId = null;
+    }
     state.activeExerciseId = ex.id;
     state.ordered = ex.ordered !== false;
     const now = performance.now();
@@ -1729,6 +2114,7 @@
     cancelEndlessTimer();
     hideClearBanner();
     clearFlowRun();
+    state.editingExerciseId = null;
     state.activeExerciseId = null;
     state.ordered = state.style === "pro";
     const pool = scaleMidisInRange();
@@ -2665,12 +3051,122 @@
 
   $("exercisesBtn").addEventListener("click", openExercisesModal);
   $("exCloseBtn").addEventListener("click", closeExercisesModal);
+  $("openSaveExBtn").addEventListener("click", () => {
+    pendingDeleteId = null;
+    openExForm({ kind: "create" });
+  });
+  $("exFormCancelBtn").addEventListener("click", closeExForm);
+  $("exForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("exFormTitle").value.trim().slice(0, 44);
+    const errEl = $("exFormErr");
+    if (!title) {
+      errEl.textContent = "Ponle un nombre al ejercicio.";
+      errEl.classList.add("show");
+      $("exFormTitle").focus();
+      return;
+    }
+    const holdRaw = $("exFormHold").value;
+    const holdSec = holdRaw ? Number(holdRaw) : null;
+    const tip = $("exFormTip").value.trim().slice(0, 140);
+    if (formMode && formMode.kind === "meta") {
+      const ex = getExerciseById(formMode.exId);
+      if (!ex || !ex.custom) {
+        closeExForm();
+        return;
+      }
+      ex.title = title;
+      ex.holdSec = holdSec;
+      ex.tip = tip;
+      ex.sub = formatCustomSub(ex.notes, holdSec);
+      if (state.activeExerciseId === ex.id) {
+        state.orbs.forEach((o) => {
+          o.customHoldSec = holdSec;
+          o.holdSec = holdSec || 0.45;
+        });
+      }
+      closeExForm();
+      saveUIState();
+      updateControlsUI();
+      renderExercisesModal();
+      return;
+    }
+    const notes = [...state.orbs]
+      .sort((a, b) => a.xNorm - b.xNorm)
+      .slice(0, MAX_ORBS)
+      .map((o) => ({ xNorm: Number(o.xNorm.toFixed(4)), midi: o.midi }));
+    if (!notes.length) {
+      errEl.textContent = "Pon al menos 1 nota en el lienzo antes de guardar.";
+      errEl.classList.add("show");
+      return;
+    }
+    const id = `custom-${Date.now()}-${customCounter++}`;
+    const newEx = {
+      id,
+      custom: true,
+      tier: "custom",
+      title,
+      sub: formatCustomSub(notes, holdSec),
+      tip,
+      holdSec,
+      ordered: true,
+      baseMinMidi: state.minMidi,
+      notes
+    };
+    customExercises.unshift(newEx);
+    state.editingExerciseId = null;
+    state.activeExerciseId = id;
+    state.ordered = true;
+    state.orbs.forEach((o) => {
+      o.customHoldSec = holdSec;
+      o.holdSec = holdSec || 0.45;
+    });
+    closeExForm();
+    saveUIState();
+    updateControlsUI();
+    renderExercisesModal();
+    updateHUD();
+  });
+  $("editSaveBtn").addEventListener("click", saveEditedCanvasNotes);
+  $("editMetaBtn").addEventListener("click", () => {
+    const id = state.editingExerciseId;
+    if (!getExerciseById(id)) return;
+    openExercisesModal();
+    openExForm({ kind: "meta", exId: id });
+  });
+  $("editCancelBtn").addEventListener("click", () => {
+    const id = state.editingExerciseId;
+    state.editingExerciseId = null;
+    if (getExerciseById(id)) loadExercise(id, false);
+    else {
+      updateControlsUI();
+      updateHUD();
+    }
+  });
   $("exModal").addEventListener("click", (e) => {
     if (e.target === $("exModal")) closeExercisesModal();
   });
   $("exListBody").addEventListener("click", (e) => {
+    const editBtn = e.target.closest("button[data-edit-ex]");
+    if (editBtn) {
+      pendingDeleteId = null;
+      startEditingCustomExercise(editBtn.dataset.editEx);
+      return;
+    }
+    const delBtn = e.target.closest("button[data-del-ex]");
+    if (delBtn) {
+      const id = delBtn.dataset.delEx;
+      if (pendingDeleteId === id) {
+        deleteCustomExercise(id);
+      } else {
+        pendingDeleteId = id;
+        renderExercisesModal();
+      }
+      return;
+    }
     const card = e.target.closest("button[data-ex-id]");
     if (!card) return;
+    pendingDeleteId = null;
     closeExercisesModal();
     loadExercise(card.dataset.exId, true);
   });
@@ -2796,6 +3292,10 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && $("exModal").classList.contains("open")) {
+      if ($("exForm").classList.contains("open")) {
+        closeExForm();
+        return;
+      }
       closeExercisesModal();
       return;
     }

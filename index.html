@@ -103,6 +103,11 @@
     border-color: var(--red);
     color: #ffc6c2;
   }
+  button.active-cyan {
+    background: rgba(88, 213, 232, 0.16);
+    border-color: var(--cyan);
+    color: #cef6fc;
+  }
   button:disabled { opacity: 0.42; cursor: not-allowed; }
   select { outline: none; padding-right: 7px; }
 
@@ -127,6 +132,16 @@
     background: linear-gradient(180deg, rgba(155, 77, 255, 0.28) 0%, rgba(125, 71, 245, 0.18) 100%);
     color: #f6f0ff;
     box-shadow: inset 0 0 0 1px rgba(180, 142, 255, 0.52);
+  }
+  .top-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #styleSeg button[data-style="pro"].active {
+    background: linear-gradient(180deg, rgba(240, 168, 62, 0.34) 0%, rgba(229, 86, 77, 0.24) 100%);
+    color: #fff1dc;
+    box-shadow: inset 0 0 0 1px rgba(240, 168, 62, 0.65);
   }
 
   /* ── Row 1: Topbar ───────────────────────────────────────────────────────── */
@@ -248,6 +263,9 @@
     overflow: hidden;
     min-height: 0;
   }
+  .stage-card.pro-mode {
+    border-color: rgba(240, 168, 62, 0.45);
+  }
   #playCanvas {
     display: block;
     width: 100%;
@@ -314,6 +332,28 @@
     font-weight: 700;
     color: #f4ecff;
   }
+  .flow-chip {
+    position: absolute;
+    right: 12px;
+    bottom: 14px;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(14, 18, 26, 0.9);
+    border: 1px solid rgba(88, 213, 232, 0.55);
+    color: #d4f8fe;
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    z-index: 3;
+    backdrop-filter: blur(8px);
+  }
+  .flow-chip.show { display: inline-flex; }
+  .flow-chip.warn { border-color: rgba(240, 168, 62, 0.72); color: #ffe6b8; background: rgba(34, 24, 12, 0.9); }
+  .flow-chip.danger { border-color: rgba(229, 86, 77, 0.85); color: #ffc6c2; background: rgba(44, 16, 16, 0.92); }
 
   /* ── Row 4: Bottom Interactive Note Strip ────────────────────────────────── */
   .note-strip-card {
@@ -519,6 +559,21 @@
     font-weight: 800;
     color: var(--ok);
   }
+  .ex-card-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .ex-card-pro {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #ffe0ad;
+    background: rgba(240, 168, 62, 0.16);
+    border: 1px solid rgba(240, 168, 62, 0.42);
+    border-radius: 999px;
+    padding: 1px 6px;
+  }
   .ex-card-sub {
     font-size: 11.5px;
     font-weight: 500;
@@ -592,6 +647,10 @@
 
   @media (max-width: 520px) {
     .m-hide { display: none; }
+    .topbar { padding: 5px 7px; gap: 4px; }
+    .top-center { gap: 4px; flex: 1; justify-content: flex-end; min-width: 0; }
+    .seg { padding: 2px; gap: 2px; }
+    .seg button { padding: 4px 6px; font-size: 11px; }
     .toolbar > .tb-group { width: 100%; justify-content: space-between; gap: 3px; }
     .toolbar button { padding: 5px 6px; }
     .clear-banner.has-next-ex #bannerNextBtn { display: none; }
@@ -613,13 +672,19 @@
   <!-- Row 1: Topbar -->
   <header class="topbar">
     <div class="brand">
-      <span>🎮 Voice Play</span>
+      <span>🎮<span class="m-hide"> Voice Play</span></span>
       <span class="sub">· Modo Libre</span>
     </div>
 
-    <div class="seg" id="modeSeg" aria-label="Modo de juego">
-      <button data-mode="free" class="active">🎯 Cazar Notas</button>
-      <button data-mode="sweep">▶ Recorrido</button>
+    <div class="top-center">
+      <div class="seg" id="modeSeg" aria-label="Modo de juego">
+        <button data-mode="free" class="active">🎯 Cazar<span class="m-hide"> Notas</span></button>
+        <button data-mode="sweep">▶ Recorrido</button>
+      </div>
+      <div class="seg" id="styleSeg" aria-label="Estilo de práctica">
+        <button data-style="playful" class="active">🎈 Playful</button>
+        <button data-style="pro">🔥 Pro</button>
+      </div>
     </div>
 
     <div class="top-links" id="topLinks">
@@ -638,11 +703,11 @@
       <div class="tb-group">
         <button class="primary" id="micBtn">🎙 <span class="m-hide">Activar </span>voz</button>
         <button id="exercisesBtn" title="Elegir ejercicio guiado">📚<span class="m-hide"> Ejercicios</span></button>
-        <button id="spawn4Btn">🎲 +4<span class="m-hide"> Notas</span></button>
-        <button id="playSeqBtn" title="Escuchar las notas puestas (Espacio)">🔊 Oír<span class="m-hide"> notas</span></button>
+        <button id="spawn4Btn">🎲 +4</button>
+        <button id="playSeqBtn" title="Escuchar las notas puestas (Espacio)">🔊 Oír</button>
         <button id="sweepToggleBtn" style="display:none;">⏸<span class="m-hide"> Pausar</span></button>
         <button id="eraseModeBtn" title="Modo borrar (toca una nota para quitarla)">🗑</button>
-        <button id="clearBtn">🧹<span class="m-hide"> Limpiar</span></button>
+        <button id="clearBtn" title="Limpiar todas las notas">🧹</button>
         <button id="mobileOptsBtn" class="mobile-only" aria-expanded="false" title="Más opciones">⚙️</button>
       </div>
 
@@ -652,6 +717,7 @@
         <div class="tb-group">
           <button id="resetHitsBtn">↺ Repetir</button>
           <button id="orderBtn" title="Cazar las notas en orden 1→2→3 o en cualquier orden">🔢 Orden</button>
+          <button id="flowBtn" style="display:none;" title="Tiempo máximo entre notas en Modo Pro (clic: 2.2s / 1.3s)">⚡ 2.2s</button>
         </div>
 
         <div class="sep"></div>
@@ -671,7 +737,7 @@
 
         <div class="tb-group vol-group">
           <button id="tolBtn" title="Tolerancia de afinación">😊 ±45¢</button>
-          <button id="endlessBtn" title="Generar 4 notas nuevas al atrapar todas">∞ Infinito</button>
+          <button id="endlessBtn" title="Generar 4 notas nuevas al atrapar todas">∞ Auto</button>
           <div class="vol-ctrl" id="volCtrl" title="Volumen del sonido (0%–200% · M para silenciar)">
             <button id="sfxBtn" class="active-ok" aria-pressed="false" title="Silenciar o activar sonido (M)">🔊</button>
             <input id="volSlider" type="range" min="0" max="200" step="5" value="100" aria-label="Volumen del sonido">
@@ -704,6 +770,8 @@
       <button class="primary" id="bannerNextBtn">🎲 Nuevas<span class="m-hide"> notas</span></button>
       <button id="bannerReplayBtn">↺<span class="m-hide"> Repetir</span></button>
     </div>
+
+    <div class="flow-chip" id="flowChip" aria-live="off">⚡ 2.2s</div>
   </section>
 
   <!-- Row 4: Interactive Mini Note Bar -->
@@ -927,12 +995,14 @@
   }
 
   let nextOrbId = 1;
-  function makeOrb(xNorm, midi, holdSec = 0.45) {
+  function makeOrb(xNorm, midi, customHoldSec = null) {
+    const custom = (typeof customHoldSec === "number" && customHoldSec >= 1.0) ? customHoldSec : null;
     return {
       id: nextOrbId++,
       xNorm: Math.max(0.06, Math.min(0.94, xNorm)),
       midi,
-      holdSec,
+      customHoldSec: custom,
+      holdSec: custom || 0.45,
       hit: false,
       charge: 0,
       cooldownUntil: 0,
@@ -943,7 +1013,7 @@
 
   function exerciseOrbs(ex, minMidi) {
     const root = minMidi + 5;
-    const hold = ex.holdSec || 0.45;
+    const hold = ex.holdSec || null;
     const n = ex.offsets.length;
     return ex.offsets.map((off, i) => {
       const xNorm = n === 1 ? 0.5 : 0.14 + (i / (n - 1)) * 0.72;
@@ -954,6 +1024,10 @@
 
   const initialMode = INITIAL_URL.get("mode") === "sweep" || (!INITIAL_URL.has("mode") && SAVED_UI.mode === "sweep")
     ? "sweep" : "free";
+  const initialStyle = INITIAL_URL.get("style") === "pro" || (!INITIAL_URL.has("style") && SAVED_UI.style === "pro")
+    ? "pro" : "playful";
+  const initialProSpeed = INITIAL_URL.get("flow") === "fast" || (!INITIAL_URL.has("flow") && SAVED_UI.proSpeed === "fast")
+    ? "fast" : "normal";
   const urlScale = INITIAL_URL.get("scale");
   const initialScale = SCALE_INTERVALS[urlScale] ? urlScale : (SCALE_INTERVALS[SAVED_UI.scale] ? SAVED_UI.scale : "major");
   const urlMinRaw = INITIAL_URL.get("min");
@@ -973,10 +1047,10 @@
 
   function resolveInitialOrbs(minMidi, activeExId) {
     const activeEx = EXERCISE_BY_ID[activeExId];
-    const hold = activeEx ? (activeEx.holdSec || 0.45) : 0.45;
+    const hold = activeEx ? (activeEx.holdSec || null) : null;
     if (INITIAL_URL.has("notes")) {
       const parsed = parseUrlOrbs(INITIAL_URL.get("notes"));
-      return parsed.map((o) => ({ ...o, holdSec: hold }));
+      return parsed.map((o) => ({ ...o, customHoldSec: hold }));
     }
     if (activeEx && INITIAL_URL.has("ex")) {
       return exerciseOrbs(activeEx, minMidi);
@@ -988,7 +1062,9 @@
         .map((o) => ({
           xNorm: Number.isFinite(o.xNorm) ? Math.max(0.06, Math.min(0.94, o.xNorm)) : 0.5,
           midi: o.midi,
-          holdSec: Number.isFinite(o.holdSec) ? o.holdSec : hold
+          customHoldSec: Number.isFinite(o.customHoldSec)
+            ? o.customHoldSec
+            : (Number.isFinite(o.holdSec) && o.holdSec >= 1.0 ? o.holdSec : null)
         }));
     }
     return exerciseOrbs(EXERCISE_BY_ID["stair-3"], minMidi);
@@ -1000,9 +1076,19 @@
   const initialCompleted = Array.isArray(SAVED_UI.completedExercises)
     ? SAVED_UI.completedExercises.filter((id) => Boolean(EXERCISE_BY_ID[id]))
     : [];
+  const initialProBestTimes = {};
+  if (SAVED_UI.proBestTimes && typeof SAVED_UI.proBestTimes === "object") {
+    for (const [k, v] of Object.entries(SAVED_UI.proBestTimes)) {
+      if (EXERCISE_BY_ID[k] && typeof v === "number" && Number.isFinite(v) && v > 0) {
+        initialProBestTimes[k] = v;
+      }
+    }
+  }
 
   const state = {
     mode: initialMode, // free | sweep
+    style: initialStyle, // playful | pro
+    proSpeed: initialProSpeed, // normal (2.2s) | fast (1.3s)
     scale: initialScale, // major | pentatonic | chromatic
     minMidi: initialMinMidi,
     tolerance: SAVED_UI.tolerance === "strict" ? "strict" : "relaxed",
@@ -1014,6 +1100,12 @@
     activeExerciseId: initialActiveExId,
     ordered: initialOrdered,
     completedExercises: new Set(initialCompleted),
+    proBestTimes: initialProBestTimes,
+    flowActive: false,
+    flowRemaining: 0,
+    flowStartMs: 0,
+    flowFlashUntil: 0,
+    lastCaughtOrbId: null,
     streak: 0,
     bestStreak: Number.isInteger(SAVED_UI.bestStreak) && SAVED_UI.bestStreak >= 0 ? SAVED_UI.bestStreak : 0,
     sweepPaused: false,
@@ -1027,7 +1119,7 @@
     voiceRms: 0,
     trail: [], // { t, midi, xNorm, locked }
 
-    orbs: resolveInitialOrbs(initialMinMidi, initialActiveExId).map((o) => makeOrb(o.xNorm, o.midi, o.holdSec || 0.45)),
+    orbs: resolveInitialOrbs(initialMinMidi, initialActiveExId).map((o) => makeOrb(o.xNorm, o.midi, o.customHoldSec ?? o.holdSec ?? null)),
     hoverCanvas: null, // { x, y, xNorm, midi }
     drag: null, // { orb, startX, startY, moved, lastMidi }
     eraseMode: false,
@@ -1151,6 +1243,37 @@
     });
   }
 
+  function playFlowFail() {
+    if (state.muted || state.volume <= 0) return;
+    const ac = ctx();
+    [196, 147].forEach((freq, idx) => {
+      const now = ac.currentTime + idx * 0.11;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.15, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      g.connect(masterBus);
+      const o = ac.createOscillator();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, now);
+      o.connect(g);
+      o.start(now);
+      o.stop(now + 0.18);
+    });
+  }
+
+  function flowLimitSec() {
+    if (state.style !== "pro") return 0;
+    return state.proSpeed === "fast" ? 1.3 : 2.2;
+  }
+
+  function clearFlowRun() {
+    state.flowActive = false;
+    state.flowRemaining = 0;
+    state.flowStartMs = 0;
+    state.lastCaughtOrbId = null;
+  }
+
   function isInScale(midi) {
     const allowed = SCALE_INTERVALS[state.scale] || SCALE_INTERVALS.major;
     const pc = ((midi % 12) + 12) % 12;
@@ -1181,6 +1304,9 @@
     if (!HAS_HTTP || !window.history || !window.history.replaceState) return;
     const u = new URL(window.location.href);
     u.searchParams.set("mode", state.mode);
+    u.searchParams.set("style", state.style);
+    if (state.style === "pro") u.searchParams.set("flow", state.proSpeed);
+    else u.searchParams.delete("flow");
     u.searchParams.set("scale", state.scale);
     u.searchParams.set("min", String(state.minMidi));
     if (state.activeExerciseId) u.searchParams.set("ex", state.activeExerciseId);
@@ -1195,6 +1321,8 @@
   function saveUIState() {
     const payload = {
       mode: state.mode,
+      style: state.style,
+      proSpeed: state.proSpeed,
       scale: state.scale,
       minMidi: state.minMidi,
       tolerance: state.tolerance,
@@ -1205,8 +1333,9 @@
       activeExerciseId: state.activeExerciseId,
       ordered: state.ordered,
       completedExercises: [...state.completedExercises],
+      proBestTimes: state.proBestTimes,
       bestStreak: state.bestStreak,
-      orbs: state.orbs.map((o) => ({ xNorm: Number(o.xNorm.toFixed(4)), midi: o.midi, holdSec: o.holdSec || 0.45 }))
+      orbs: state.orbs.map((o) => ({ xNorm: Number(o.xNorm.toFixed(4)), midi: o.midi, customHoldSec: o.customHoldSec || null }))
     };
     try {
       localStorage.setItem(UI_KEY, JSON.stringify(payload));
@@ -1258,10 +1387,22 @@
       const m = Number(el.dataset.midi);
       el.classList.toggle("voice-hit", roundVoice === m);
     });
+
+    const fChip = $("flowChip");
+    if (state.style === "pro" && state.mode === "free" && state.flowActive) {
+      const limit = flowLimitSec() || 1;
+      const frac = state.flowRemaining / limit;
+      fChip.textContent = `⚡ ${Math.max(0, state.flowRemaining).toFixed(1)}s${state.lockedOrbId ? " · 🎯" : ""}`;
+      fChip.className = "flow-chip show" + (frac <= 0.25 ? " danger" : frac <= 0.55 ? " warn" : "");
+    } else {
+      fChip.className = "flow-chip";
+    }
   }
 
   function updateControlsUI() {
     $("modeSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+    $("styleSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.style === state.style));
+    $("stageCard").classList.toggle("pro-mode", state.style === "pro");
     $("keyModeSeg").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.kmode === state.keyMode));
     $("sweepToggleBtn").style.display = state.mode === "sweep" ? "inline-flex" : "none";
     $("sweepToggleBtn").innerHTML = state.sweepPaused ? '▶<span class="m-hide"> Reanudar</span>' : '⏸<span class="m-hide"> Pausar</span>';
@@ -1269,6 +1410,11 @@
     $("eraseModeBtn").setAttribute("aria-pressed", String(state.eraseMode));
     $("orderBtn").classList.toggle("active-purple", state.ordered);
     $("orderBtn").setAttribute("aria-pressed", String(state.ordered));
+    const flowBtn = $("flowBtn");
+    flowBtn.style.display = state.style === "pro" ? "inline-flex" : "none";
+    flowBtn.textContent = state.proSpeed === "fast" ? "🔥 1.3s" : "⚡ 2.2s";
+    flowBtn.classList.toggle("active-amber", state.proSpeed === "fast");
+    flowBtn.classList.toggle("active-cyan", state.proSpeed === "normal");
     $("exercisesBtn").classList.toggle("active-purple", Boolean(state.activeExerciseId));
     $("scaleSel").value = state.scale;
     $("rangePill").textContent = `${noteEs(state.minMidi)}–${noteEs(state.minMidi + SPAN)}`;
@@ -1304,12 +1450,14 @@
             ${items.map((ex) => {
               const isAct = state.activeExerciseId === ex.id ? "active" : "";
               const isDone = state.completedExercises.has(ex.id) ? "done" : "";
+              const bestPro = state.proBestTimes[ex.id];
+              const proBadge = bestPro != null ? `<span class="ex-card-pro">⚡ ${Number(bestPro).toFixed(1)}s</span>` : "";
               const check = isDone ? '<span class="ex-card-check">✓</span>' : "";
               return `
                 <button class="ex-card ${isAct} ${isDone}" data-ex-id="${ex.id}">
                   <div class="ex-card-top">
                     <span class="ex-card-title">${ex.title}</span>
-                    ${check}
+                    <span class="ex-card-badges">${proBadge}${check}</span>
                   </div>
                   <span class="ex-card-sub">${ex.sub}</span>
                 </button>
@@ -1496,6 +1644,7 @@
   function clearOrbs() {
     cancelEndlessTimer();
     hideClearBanner();
+    clearFlowRun();
     state.orbs = [];
     state.activeExerciseId = null;
     state.ordered = false;
@@ -1509,6 +1658,7 @@
   function resetHits() {
     cancelEndlessTimer();
     hideClearBanner();
+    clearFlowRun();
     const now = performance.now();
     state.orbs.forEach((o) => {
       o.hit = false;
@@ -1525,6 +1675,7 @@
     if (!ex) return;
     cancelEndlessTimer();
     hideClearBanner();
+    clearFlowRun();
     stopSequenceAudio();
     state.activeExerciseId = ex.id;
     state.ordered = ex.ordered !== false;
@@ -1549,8 +1700,9 @@
   function spawnRandomRound(count = 4) {
     cancelEndlessTimer();
     hideClearBanner();
+    clearFlowRun();
     state.activeExerciseId = null;
-    state.ordered = false;
+    state.ordered = state.style === "pro";
     const pool = scaleMidisInRange();
     const xs = count === 4 ? [0.18, 0.39, 0.61, 0.82] : [0.22, 0.48, 0.74];
     const picked = [];
@@ -1561,7 +1713,7 @@
     }
     const now = performance.now();
     state.orbs = picked.map((m, i) => {
-      const o = makeOrb(xs[i], m, 0.45);
+      const o = makeOrb(xs[i], m, null);
       o.cooldownUntil = now + 220;
       return o;
     });
@@ -1634,6 +1786,7 @@
     state.voiceMidi = null;
     state.voiceRms = 0;
     state.lockedOrbId = null;
+    clearFlowRun();
     releaseWakeLock();
     if (stream) {
       stream.getTracks().forEach((t) => t.stop());
@@ -1674,8 +1827,19 @@
     orb.hit = true;
     orb.charge = 1;
     orb.hitAt = now;
+    if (!state.flowStartMs) state.flowStartMs = now;
+    state.lastCaughtOrbId = orb.id;
     state.streak += 1;
     if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+    const remaining = state.orbs.filter((o) => !o.hit).length;
+    if (state.style === "pro" && state.mode === "free" && remaining > 0) {
+      state.flowActive = true;
+      state.flowRemaining = flowLimitSec();
+    } else if (remaining === 0) {
+      state.flowActive = false;
+      state.flowRemaining = 0;
+    }
 
     const p = orbScreenPos(orb, lay, now);
     const col = orbColor(orb.midi);
@@ -1685,6 +1849,22 @@
     saveUIState();
   }
 
+  function triggerFlowReset(now, lay) {
+    state.orbs.forEach((o) => {
+      o.hit = false;
+      o.charge = 0;
+      o.hitAt = 0;
+      o.cooldownUntil = now + 220;
+    });
+    clearFlowRun();
+    state.streak = 0;
+    state.flowFlashUntil = now + 450;
+    state.lockedOrbId = null;
+    playFlowFail();
+    spawnFloatText(lay.padL + lay.plotW * 0.5, lay.padT + lay.plotH * 0.36, "⏱ ¡Sin cortar! Otra vez", "#ff8b84");
+    updateHUD();
+  }
+
   function stepGame(now, dt, lay) {
     // Advance Sweep playhead if active
     if (state.mode === "sweep" && !state.sweepPaused) {
@@ -1692,6 +1872,15 @@
       state.sweepPos = (state.sweepPos + (dt * 1000) / SWEEP_PERIOD_MS) % 1;
       if (state.sweepPos < state.sweepPrevPos) {
         state.lastLapTriggered.clear();
+        if (state.style === "pro" && !state.roundCleared && state.orbs.some((o) => o.hit)) {
+          state.orbs.forEach((o) => {
+            o.hit = false;
+            o.charge = 0;
+            o.hitAt = 0;
+          });
+          state.streak = 0;
+          spawnFloatText(lay.padL + lay.plotW * 0.5, lay.padT + lay.plotH * 0.36, "↺ Pro: de una en 1 vuelta", "#f0a83e");
+        }
       }
       // Auto-audition note when playhead crosses an orb
       for (const orb of state.orbs) {
@@ -1742,7 +1931,9 @@
     for (const orb of state.orbs) {
       if (orb.hit) continue;
       if (targetOrb && orb.id === targetOrb.id) {
-        const chargeSec = state.mode === "sweep" ? 0.24 : (orb.holdSec || 0.45);
+        const chargeSec = state.mode === "sweep"
+          ? 0.24
+          : (orb.customHoldSec || (state.style === "pro" ? (state.proSpeed === "fast" ? 0.22 : 0.28) : 0.42));
         orb.charge = Math.min(1, orb.charge + dt / chargeSec);
         if (orb.charge >= 1) {
           markOrbCaught(orb, now, lay);
@@ -1752,26 +1943,54 @@
       }
     }
 
+    // Pro continuous-flow fuse countdown (pauses while locking next note)
+    if (state.style === "pro" && state.mode === "free" && state.flowActive) {
+      if (!state.micOn || state.roundCleared || state.orbs.every((o) => o.hit)) {
+        clearFlowRun();
+      } else if (!targetOrb) {
+        state.flowRemaining -= dt;
+        if (state.flowRemaining <= 0) {
+          triggerFlowReset(now, lay);
+        }
+      }
+    }
+
     // Check round completion transition
     const allClearedNow = state.orbs.length > 0 && state.orbs.every((o) => o.hit);
     if (allClearedNow && !state.roundCleared) {
       state.roundCleared = true;
+      const runSecNum = state.flowStartMs ? Math.max(0.1, (now - state.flowStartMs) / 1000) : null;
+      const runSec = runSecNum != null ? runSecNum.toFixed(1) : null;
       if (state.activeExerciseId) {
         state.completedExercises.add(state.activeExerciseId);
+        if (state.style === "pro" && runSecNum != null) {
+          const prevBest = state.proBestTimes[state.activeExerciseId];
+          state.proBestTimes[state.activeExerciseId] = prevBest != null
+            ? Math.min(prevBest, Number(runSec))
+            : Number(runSec);
+        }
         renderExercisesModal();
         saveUIState();
       }
       playRoundFanfare();
       spawnBurst(lay.padL + lay.plotW * 0.5, lay.padT + lay.plotH * 0.45, "#b48eff", 34);
-      if (state.endless) {
+      if (state.style === "pro" && state.orbs.length >= 2 && runSec) {
+        if (state.endless) {
+          showClearBanner(window.innerWidth <= 520 ? `🔥 ¡${runSec}s! +4...` : `🔥 ¡Pro de una en ${runSec}s! Siguientes...`);
+        } else {
+          showClearBanner(window.innerWidth <= 520 ? `🔥 ¡Pro! ${runSec}s` : `🔥 ¡Pro de una en ${runSec}s!`);
+        }
+      } else if (state.endless) {
         showClearBanner(window.innerWidth <= 520 ? "🎉 ¡Listo! +4..." : "🎉 ¡Ronda completa! Siguientes notas...");
+      } else {
+        showClearBanner(window.innerWidth <= 520 ? "🎉 ¡Listo!" : "🎉 ¡Todas atrapadas!");
+      }
+      if (state.endless) {
         const tok = ++state.endlessToken;
         state.endlessTimer = setTimeout(() => {
           if (state.endlessToken !== tok) return;
           spawnRandomRound(4);
         }, 1100);
-      } else {
-        showClearBanner(window.innerWidth <= 520 ? "🎉 ¡Listo!" : "🎉 ¡Todas atrapadas!");
       }
     } else if (!allClearedNow && state.roundCleared) {
       hideClearBanner();
@@ -2038,8 +2257,10 @@
       }
 
       // Long-hold duration indicator
-      if (!orb.hit && (orb.holdSec || 0.45) >= 1.2) {
-        const rem = orb.charge > 0.02 ? `${Math.max(0.1, orb.holdSec * (1 - orb.charge)).toFixed(1)}s` : `${orb.holdSec.toFixed(1).replace(/\.0$/, "")}s`;
+      if (!orb.hit && (orb.customHoldSec || 0) >= 1.2) {
+        const rem = orb.charge > 0.02
+          ? `${Math.max(0.1, orb.customHoldSec * (1 - orb.charge)).toFixed(1)}s`
+          : `${orb.customHoldSec.toFixed(1).replace(/\.0$/, "")}s`;
         c.save();
         c.fillStyle = orb.charge > 0.02 ? "#58d5e8" : "#c7bed1";
         c.font = "700 10.5px -apple-system, Inter, sans-serif";
@@ -2048,6 +2269,40 @@
         c.fillText(rem, p.x, p.y + 24);
         c.restore();
       }
+    }
+
+    // Pro continuous-flow active bridge + bottom fuse bar
+    if (state.style === "pro" && state.mode === "free" && state.flowActive) {
+      const limit = flowLimitSec() || 1;
+      const frac = Math.max(0, Math.min(1, state.flowRemaining / limit));
+      const fuseColor = frac <= 0.25 ? "#e5564d" : frac <= 0.55 ? "#f0a83e" : "#58d5e8";
+      const lastOrb = state.orbs.find((o) => o.id === state.lastCaughtOrbId);
+      const nextTarget = orderedTarget || sortedOrbs.find((o) => !o.hit) || null;
+      if (lastOrb && nextTarget) {
+        const p1 = orbScreenPos(lastOrb, lay, now);
+        const p2 = orbScreenPos(nextTarget, lay, now);
+        c.save();
+        c.shadowColor = fuseColor;
+        c.shadowBlur = 12;
+        c.strokeStyle = fuseColor;
+        c.lineWidth = 3.5;
+        c.beginPath();
+        c.moveTo(p1.x, p1.y);
+        c.lineTo(p2.x, p2.y);
+        c.stroke();
+        c.restore();
+      }
+      const barRight = W - (lay.compact ? 10 : 18);
+      const barW = Math.max(40, barRight - lay.padL);
+      const barY = H - 7;
+      c.save();
+      c.fillStyle = "rgba(255, 255, 255, 0.08)";
+      c.fillRect(lay.padL, barY, barW, 4);
+      c.shadowColor = fuseColor;
+      c.shadowBlur = 10;
+      c.fillStyle = fuseColor;
+      c.fillRect(lay.padL, barY, barW * frac, 4);
+      c.restore();
     }
 
     // 8. Live voice trail + Comet
@@ -2148,6 +2403,15 @@
       c.globalAlpha = Math.max(0, f.life / f.maxLife);
       c.fillStyle = f.color;
       c.fillText(f.text, f.x, f.y);
+      c.restore();
+    }
+
+    if (now < state.flowFlashUntil) {
+      const alpha = Math.max(0, (state.flowFlashUntil - now) / 450);
+      c.save();
+      c.strokeStyle = `rgba(229, 86, 77, ${alpha * 0.55})`;
+      c.lineWidth = 4;
+      c.strokeRect(2, 2, W - 4, H - 4);
       c.restore();
     }
   }
@@ -2280,8 +2544,36 @@
     state.sweepPos = 0;
     state.lastLapTriggered.clear();
     state.trail = [];
+    clearFlowRun();
     updateControlsUI();
     saveUIState();
+    updateHUD();
+  });
+
+  $("styleSeg").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-style]");
+    if (!btn) return;
+    state.style = btn.dataset.style;
+    if (state.style === "pro") {
+      state.tolerance = "strict";
+      if (state.orbs.length >= 2) state.ordered = true;
+    } else {
+      state.tolerance = "relaxed";
+    }
+    resetHits();
+    updateControlsUI();
+    saveUIState();
+    updateHUD();
+  });
+
+  $("flowBtn").addEventListener("click", () => {
+    state.proSpeed = state.proSpeed === "normal" ? "fast" : "normal";
+    if (state.flowActive) {
+      state.flowRemaining = Math.min(state.flowRemaining, flowLimitSec());
+    }
+    updateControlsUI();
+    saveUIState();
+    updateHUD();
   });
 
   $("keyModeSeg").addEventListener("click", (e) => {
